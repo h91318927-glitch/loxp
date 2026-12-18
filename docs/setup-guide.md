@@ -143,7 +143,7 @@ Laptop Stand（集合）
 
 1. **Title（产品名称）**：填这个颜色的完整名称，如 `360° Laptop Stand Black`。详情页标题、卡片标题都用它。
 2. **Description**：这个颜色的产品描述。用于详情页「概述」；列表页大图副标题取前 160 个字。
-3. **Media**：这个颜色的产品图片（详情页顶部图集用）。**Featured image** 会用于型号条、颜色卡片、色块；请把最代表性的图片设为 Featured image。
+3. **Media/媒体文件**：这个颜色的产品图片（详情页顶部图集用）。**第一张媒体文件就是 Shopify 的 Featured image（中文后台叫“主媒体文件”/“特色媒体文件”）**，会用于型号条、颜色卡片、色块；请把最代表性的颜色图放在第一张（设置方法见下方）。
 4. **Pricing**：网站不显示价格，但 Shopify 必须有价格，填 `0` 即可。
 5. **Variants**：**不要添加颜色变体**。保留默认变体即可。
 6. **Collections**：勾选所属系列（如 `Laptop Stand`）。
@@ -160,6 +160,16 @@ Laptop Stand（集合）
 - 每个产品改自己的 `custom.color`、标题、图片、Amazon 链接；
 - 产品标题里可以带颜色，也可以不带；不带颜色时主题会把 `custom.color` 拼到颜色卡片标题后面。
 
+> **主图（Featured image）在哪里设置？**
+>
+> 中文后台没有单独叫 Featured image 的字段；它就是**产品“媒体文件”中的第一张**（官方叫“主媒体文件”或“特色媒体文件”）。
+>
+> 设置路径：**产品 → 打开产品 → 媒体文件** → 将鼠标悬停在要作为主图的图片上 → 点击图片上的**星形图标**，该图片会移到第一位；也可以直接拖拽到第一张的位置。
+>
+> 手机端：媒体文件 → 查看全部 → 选择图片 → 更多菜单 → 设为默认值。
+>
+> 每个颜色产品的主图应该是**这个颜色的代表图**（不是细节图），因为型号条、颜色卡片、色块都读取它。
+
 ### 6.4 列表页的大图 + 颜色滑块（主题编辑器）
 
 进入 **Online Store → Themes → Customize**，打开集合页：
@@ -167,7 +177,7 @@ Laptop Stand（集合）
 1. 找到 **`Main model`** 区块（模板里预置了 2 个空区块，可加多个）
 2. 每个区块的 **Primary product (main color)** 选一个型号的主推颜色产品，例如 `360° Laptop Stand Black`
 3. 它会自动显示：
-   - 大图 = 选中产品的 Featured image
+   - 大图 = 选中产品的主媒体文件（第一张图片）
    - 大标题 = 选中产品的 Title
    - 副标题 = 选中产品 Description 前 160 个字
    - 下方颜色滑块 = 这个集合里其他 `custom.model` 相同、但不是选中产品的颜色产品
@@ -185,7 +195,7 @@ Laptop Stand（集合）
 | H1 型号 | `custom.model`（没填用产品标题） |
 | 标题 | 产品 Title |
 | 图集 | 产品 Media |
-| 颜色色块 | 所有 `custom.model` 相同、且和当前产品在同一个集合的其他产品；色块图 = 各产品 Featured image；点击 = 跳到那个颜色产品的详情页 |
+| 颜色色块 | 所有 `custom.model` 相同、且和当前产品在同一个集合的其他产品；色块图 = 各产品的主媒体文件（第一张图片）；点击 = 跳到那个颜色产品的详情页 |
 | 当前颜色名 | `custom.color`（没填用产品标题） |
 | SHOP NOW | 当前产品自己的 `custom.amazon_url` / `custom.amazon_links` |
 | 概述 | 产品 Description |
@@ -256,7 +266,7 @@ Laptop Stand（集合）
 - 这三个产品都加入系列集合 `Laptop Stand`。
 - 主题编辑器 → 集合页 → `Main model` 区块 → **Primary product** 选 `360° Laptop Stand Black`。
 - 列表页：型号条显示 `NH02-PRO`，代表图/链接用 Black 产品；大图是 Black；颜色滑块自动出现 Glacier Blue、Starlight White。
-- 详情页（Black）：色块用 Black、Glacier Blue、Starlight White 三个产品的 Featured image，点别的色块就跳到那个颜色产品的详情页。
+- 详情页（Black）：色块用 Black、Glacier Blue、Starlight White 三个产品的主媒体文件（第一张图片），点别的色块就跳到那个颜色产品的详情页。
 
 ### 7.4 常见问题
 
@@ -276,7 +286,7 @@ Laptop Stand（集合）
 - [ ] 建好系列集合（Manual），并把该型号所有颜色产品加入
 - [ ] 每个颜色产品是独立 Product，Title 含颜色名
 - [ ] 每个颜色产品 `custom.model` 填相同值、`custom.color` 填颜色
-- [ ] 每个颜色产品有 Media/Featured image
+- [ ] 每个颜色产品有媒体文件，且主图（第一张）是该颜色的代表图
 - [ ] 每个颜色产品有 `custom.amazon_url`（国家覆盖可选）
 - [ ] 主题编辑器 → 集合页 → `Main model` 区块选一个主推颜色产品
 - [ ] 详情页确认色块能跳到其他颜色
