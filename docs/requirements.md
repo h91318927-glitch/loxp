@@ -1,6 +1,7 @@
-# LOXP 官网 · Shopify 主题需求文档（v0.15）
+# LOXP 官网 · Shopify 主题需求文档（v0.16）
 
 > 依据：`设计稿/归档.zip`（16 张图）+ 你的 Q 系列答复。
+> v0.16 变更：**列表页型号组改为按当前集合自动生成**（每个系列页面只显示当前集合的 `custom.model` 分组），不再由区块决定显示哪些型号；原 `Main model` 区块改名为 `Primary color`，只用于指定主色。**Footer 改为由 layout 直接渲染 snippet**（不再使用 section 标签，避免 Shopify 一直报 footer section 无效）；Footer 内容改到 Theme settings → LOXP Footer。
 > v0.15 变更：**颜色改为每个颜色一个独立 Product**，不再使用 Shopify 变体；同一型号的所有颜色产品通过相同的 `custom.model` 关联，并放进同一个系列 Collection。SHOP NOW 改为读取**产品级** `custom.amazon_url` / `custom.amazon_links`；`custom.main_variant`、变体图片、变体级字段不再使用。**下面历史版本中涉及“变体/主推变体/变体级 SHOP NOW”的描述均已被 v0.15 取代**，以 `setup-guide.md` §6/§7 为准。
 > v0.14 变更：收到主题源码（Horizon v4.5.0）和图标包；基线改为 Horizon；补齐 Footer（Discord 区 + 三列 + 手机手风琴）；明确 `custom.amazon_links` 为 JSON；补内容宽度实现说明。
 > v0.13 变更：**S1 也改为纯图片轮播**——去掉标题/副标题/文字颜色/遮罩等所有文字配置；首页全部模块都不在页面上叠加文字或按钮。
@@ -276,24 +277,25 @@
 1. **模块 1：整个系列的所有产品型号**（型号缩略条）
    - 横排：产品图 + 型号名（`NH-02 Pro` / `NH-02` / `NH-04` / `NH-05`）
    - 数据来自该集合的产品，按 `custom.model` 去重（同型号多个颜色只显示一个）
-   - 代表产品 = 该型号的 `Main model` 区块选中产品；没配区块时取该型号第一个产品
+   - 代表产品 = 该型号的 `Primary color` 区块选中产品；没配区块时取该型号第一个产品
    - ✅ 点击型号 → **跳转该型号代表产品详情页**
-2. **模块 2+3：「主推型号」组（商家在后台配置，可配多个）**
-   - ✅ 每组配置一个型号，并选一个**主推颜色产品**（v0.15：每个颜色是独立产品）
-   - **大图 = 主推颜色产品的 Featured image**
+2. **模块 2+3：型号组（按当前集合自动生成）**
+   - ✅ 当前集合里有几个不同的 `custom.model`，就自动显示几组；不再由区块决定显示哪些型号
+   - 可选：每个型号添加一个 `Primary color` 区块，指定一个主推颜色产品；不指定时用该型号第一个产品
+   - **大图 = 主推颜色产品的 featured_image**
    - ✅ 点击大图 → 该颜色产品详情页
    - **下方滑块 = 同集合、同 `custom.model` 的其他颜色产品**（排除主推颜色产品）→ 一卡一颜色产品
      - 每卡：颜色产品图、产品标题（如标题不含 `custom.color` 会自动拼上）、副标题、SHOP NOW（产品级亚马逊链接）、`了解更多 >`
      - ✅ 点击卡片/图片 → 该颜色产品详情页；SHOP NOW → 亚马逊
    - 滑块：桌面 📌 2.5 张/屏，手机 📌 1.2 张/屏，可左右滑动
-   - ✅ 设计稿里的 `2.6" Laptop Stand` 就是**第二组配置**（另一个型号），要做的；想配几组就配几组
+   - ✅ 设计稿里的 `2.6" Laptop Stand` 会作为该系列里的另一个型号组出现；每个系列页面只显示自己的型号
 
 **已确认（R2）：**
 - 页面标题 = **集合标题**（`collection.title`）
 - 「系列」= 集合 Collection、「型号」= 多个颜色产品共用的 `custom.model`、「颜色」= 独立 Product（v0.15，详见 §10.1）
-- 主推颜色 = 该型号的一个颜色产品；列表页的组选这个产品，大图用它，滑块显示同型号其他颜色产品
+- 主推颜色 = 该型号的一个颜色产品；通过 `Primary color` 区块指定（可选），大图用它，滑块显示同型号其他颜色产品
 
-> 说明：页面下方展示的「主推型号组」是商家在后台配置的；顶部型号条只负责跳转到对应型号的详情页，不参与切换下方内容。
+> 说明：不同系列共用同一个 collection 模板，但型号组由**当前集合的产品**自动生成，所以每个系列的页面内容不同。顶部型号条和下方型号组都只读取当前集合。
 
 ---
 
@@ -403,7 +405,7 @@ Shopify 里现在是：**系列 Collection → 颜色 Product → 同型号通�
    - 不加颜色变体，保留默认变体
    - 产品 Metafields：`custom.model` = `NH02-PRO`、`custom.color` = `Black`、`custom.amazon_url` 等
 3. 重复创建同一型号的其他颜色产品，`custom.model` 保持 `NH02-PRO`，改 `custom.color`、标题、图片、亚马逊链接。
-4. **列表页颜色滑块**：主题编辑器 → 集合页 → `Main model` 区块选主推颜色产品；其他颜色产品（同集合、同 `custom.model`）自动进入滑块。
+4. **列表页颜色滑块**：型号组自动按当前集合生成；如需指定某个型号的主色，添加 `Primary color` 区块选择主推颜色产品；其他颜色产品（同集合、同 `custom.model`）自动进入滑块。
 
 ### 10.2 读 Shopify 现有数据（✅R5）
 
@@ -411,8 +413,8 @@ Shopify 里现在是：**系列 Collection → 颜色 Product → 同型号通�
 |---|---|
 | 顶部导航 / footer 菜单 | link list |
 | 列表页标题 | collection.title |
-| 型号条 | collection.products，按 `custom.model` 去重；代表产品 = Main model 区块选中的产品，没有则取该型号第一个产品 |
-| 大图块 | Main model 区块选中颜色产品的 featured_image + 标题 + description |
+| 型号条 | 当前 collection.products，按 `custom.model` 去重；代表产品 = Primary color 区块选中的产品，没有则取该型号第一个产品 |
+| 大图块 | 当前集合的型号组；主色 = Primary color 指定的颜色产品，没有则取该型号第一个产品 |
 | 颜色滑块卡片 | 同集合内 `custom.model` 相同的其他颜色产品 |
 | 详情页图集 | product.images（当前颜色产品） |
 | 详情页颜色色块 | 当前产品所在集合中 `custom.model` 相同的其他颜色产品 |

@@ -54,6 +54,7 @@ shopify theme push --unpublished --path shopify-local/theme
 | Beta countries | Beta 页国家列表，一行一个，格式 `显示文字\|提交值`（默认 16 国） |
 
 > Horizon 原有的 Theme settings（颜色/字体等）还会显示，但 LOXP 页面不使用它们；LOXP 用系统字体和固定设计色。
+> **Footer 的设置不在这里**，而是在 Theme settings 的另一个设置组 **LOXP Footer**，见 §11。
 
 ---
 
@@ -68,7 +69,7 @@ shopify theme push --unpublished --path shopify-local/theme
 - 导航会显示 Shopify 菜单里的内容；代码里没有写死。
 
 **Footer 的 Product 列**
-- 主题编辑器左侧的 **LOXP Footer** 区块（现在是静态 Footer，固定在侧边栏显示）→ `Product column menu` 选一个菜单。
+- Theme settings → **LOXP Footer** → `Product column menu` 选一个菜单。
 - 没有选菜单时，会自动列出店铺全部集合。
 
 ---
@@ -134,7 +135,7 @@ Laptop Stand（集合）
 6. 保存
 
 > 列表页顶部型号条会自动去重：**一个型号只显示一个**。
-> 型号条的代表产品 = 主题编辑器里 `Main model` 区块选中的那个产品；如果这个型号没有配 `Main model` 区块，就用集合里该型号的第一个产品。
+> 型号条的代表产品 = 主题编辑器里 `Primary color` 区块选中的那个产品；如果这个型号没有配 `Primary color` 区块，就用集合里该型号的第一个产品。
 > Header 下拉也按 `custom.model` 去重，每个型号只显示第一个产品。
 
 ### 6.3 建「颜色产品」（Product）——以 360° Laptop Stand Black 为例
@@ -170,23 +171,29 @@ Laptop Stand（集合）
 >
 > 每个颜色产品的主图应该是**这个颜色的代表图**（不是细节图），因为型号条、颜色卡片、色块都读取它。
 
-### 6.4 列表页的大图 + 颜色滑块（主题编辑器）
+### 6.4 列表页的大图 + 颜色滑块
 
-进入 **Online Store → Themes → Customize**，打开集合页：
+Shopify 的所有系列共用同一个 `collection` 模板，但**每个系列页面的型号组现在是自动从当前集合的产品生成的**，不会把其他系列的产品带进来：
 
-1. 找到 **`Main model`** 区块（模板里预置了 2 个空区块，可加多个）
-2. 每个区块的 **Primary product (main color)** 选一个型号的主推颜色产品，例如 `360° Laptop Stand Black`
-3. 它会自动显示：
-   - 大图 = 选中产品的主媒体文件（第一张图片）
-   - 大标题 = 选中产品的 Title
-   - 副标题 = 选中产品 Description 前 160 个字
-   - 下方颜色滑块 = 这个集合里其他 `custom.model` 相同、但不是选中产品的颜色产品
+1. 当前集合里有几个不同的 `custom.model`，就自动显示几组。
+2. 每组的顺序 = 这个集合里产品出现的顺序；想调整顺序就到集合里调整产品排序。
+3. 每组的默认主颜色 = 该型号在集合里的第一个产品。
+4. 如果你要指定某个型号的主推颜色：
+   - 进入 **Online Store → Themes → Customize** → 集合页
+   - 在 `LOXP Collection` 区块里点 **添加区块** → 选 **`Primary color`**
+   - 在这个区块的 **Primary product** 里选一个主推颜色产品，例如 `360° Laptop Stand Black`
+   - 可以不加区块；不加就一直用该型号第一个产品做主图
+5. 自动显示效果：
+   - 大图 = 主颜色产品的主媒体文件（第一张图片）
+   - 大标题 = 主颜色产品的 Title
+   - 副标题 = 主颜色产品 Description 前 160 个字
+   - 下方颜色滑块 = 这个集合里同 `custom.model` 的其他颜色产品
    - 每张卡片 = 该颜色产品自己的图 / 标题 / 副标题 / SHOP NOW
    - 点击大图或卡片 = 对应颜色产品的详情页
-4. 每个型号放一个 `Main model` 区块即可；**想放几组就加几个，区块顺序 = 页面顺序**
-5. 顶部型号条是自动的，不用在这里配
+6. 顶部型号条是自动的，不用在这里配
 
 > 大图、卡片、型号条和导航下拉都只读取每个产品自己的图片，不会再用变体图。
+> 之前叫 `Main model` 的区块现在改名为 `Primary color`，只负责“指定主颜色”，不再负责决定显示哪些型号组。
 
 ### 6.5 详情页自动读取
 
@@ -264,14 +271,15 @@ Laptop Stand（集合）
 | Amazon URL | 这个颜色的亚马逊链接 | 这个颜色的亚马逊链接 | 这个颜色的亚马逊链接 |
 
 - 这三个产品都加入系列集合 `Laptop Stand`。
-- 主题编辑器 → 集合页 → `Main model` 区块 → **Primary product** 选 `360° Laptop Stand Black`。
-- 列表页：型号条显示 `NH02-PRO`，代表图/链接用 Black 产品；大图是 Black；颜色滑块自动出现 Glacier Blue、Starlight White。
+- 集合页会自动显示 `NH02-PRO` 这一组；如果需要指定 Black 为主推色，可选：主题编辑器 → 集合页 → 添加 `Primary color` 区块 → **Primary product** 选 `360° Laptop Stand Black`。
+- 列表页：型号条显示 `NH02-PRO`，代表图/链接用 Black 产品（指定后）；大图是 Black；颜色滑块自动出现 Glacier Blue、Starlight White。
 - 详情页（Black）：色块用 Black、Glacier Blue、Starlight White 三个产品的主媒体文件（第一张图片），点别的色块就跳到那个颜色产品的详情页。
 
 ### 7.4 常见问题
 
 - **列表页型号条一个型号只显示一个**：正常，主题按 `custom.model` 去重。
-- **列表页没有颜色滑块**：这个型号的其他颜色产品必须也在**当前集合**里，且 `custom.model` 完全一致；同时 `Main model` 区块要选一个产品。
+- **列表页没有颜色滑块**：这个型号的其他颜色产品必须也在**当前集合**里，且 `custom.model` 完全一致。
+- **列表页显示了别的系列的产品**：更新主题后应该不会再出现；每组只会取当前集合内的同 `custom.model` 产品。请确认你查看的是正确的集合 URL，并且旧产品没有混进当前集合。
 - **详情页没有颜色色块**：其他颜色产品要和当前产品在**同一个集合**里；同型号所有颜色产品的 `custom.model` 要一致。
 - **色块选中/颜色名不对**：填 `custom.color`。
 - **SHOP NOW 灰掉或点不了**：当前产品没填产品级 `custom.amazon_url`，也没有对应国家覆盖。
@@ -288,7 +296,7 @@ Laptop Stand（集合）
 - [ ] 每个颜色产品 `custom.model` 填相同值、`custom.color` 填颜色
 - [ ] 每个颜色产品有媒体文件，且主图（第一张）是该颜色的代表图
 - [ ] 每个颜色产品有 `custom.amazon_url`（国家覆盖可选）
-- [ ] 主题编辑器 → 集合页 → `Main model` 区块选一个主推颜色产品
+- [ ] 集合页看得到自动生成的型号组；如需指定主推色，加 `Primary color` 区块
 - [ ] 详情页确认色块能跳到其他颜色
 
 ---
@@ -305,7 +313,7 @@ Laptop Stand（集合）
 - 可继续加图片块、调顺序
 - 每块可配桌面图、手机图、alt、link；没有文字/按钮组件，文案直接做在图片里
 
-**Footer 的 Discord 区**不是首页图片块，是全局 Footer（所有页面都有）；文案/按钮在 **LOXP Footer** 区块设置里改。
+**Footer 的 Discord 区**不是首页图片块，是全局 Footer（所有页面都有）；文案/按钮在 Theme settings → **LOXP Footer** 里改。
 
 ---
 
@@ -332,13 +340,14 @@ Laptop Stand（集合）
 
 ## 11. Footer
 
-主题编辑器左侧的 **LOXP Footer** 区块（静态 Footer，固定在侧边栏显示）：
-- `Product column menu`：页脚产品分类菜单
-- `Contact`：邮箱 / Instagram / Facebook 文案与链接
-- `Discord`：标题、文案、按钮文字、链接
-- 版权行
+**Theme settings → LOXP Footer**（Theme settings 是主题编辑器左下角的齿轮图标）：
+- **Discord**：标题、文案、按钮文字、链接
+- **Product column**：Product column menu（不选则自动列出全部集合）
+- **Contact column**：标题、邮箱、Instagram、Facebook
+- **Amazon column**：标题
+- **Bottom**：版权行
 
-> Footer 现在是静态 section（不在 Footer 分组里），所以侧边栏里找的是 **LOXP Footer**，而不是一个叫 Footer 的分组。
+> 因为之前 Shopify 一直报 `footer is not a valid section type`，Footer 已改为直接由 `layout/theme.liquid` 调用 `snippets/loxp-footer.liquid` 渲染，不再依赖 footer section；所以它不会出现在主题编辑器左侧的区块列表里。改 Footer 内容请到上述 Theme settings → LOXP Footer。
 
 手机端三列自动变手风琴，Product 默认展开。
 
@@ -358,11 +367,12 @@ Laptop Stand（集合）
 
 ## 附：本次改动/新增的文件
 
-- `layout/theme.liquid`：引入 `loxp.css` / `loxp.js`，body 增加 `data-template`
-- `config/settings_schema.json` / `settings_data.json`：新增 `LOXP theme settings` 设置组
-- `sections/header-group.json`：换成 LOXP header；footer 改成在 `layout/theme.liquid` 里用 `{% section 'footer' %}` 静态渲染（不再依赖 footer-group）
+- `layout/theme.liquid`：引入 `loxp.css` / `loxp.js`，body 增加 `data-template`；Footer 改为 `{% render 'loxp-footer' %}` 直接渲染
+- `config/settings_schema.json` / `settings_data.json`：新增 `LOXP theme settings` 和 `LOXP Footer` 设置组
+- `sections/header-group.json`：换成 LOXP header
 - `sections/loxp-header.liquid`
-- `sections/footer.liquid`：原 Horizon footer 已替换为 LOXP footer（避免新文件名不被识别）
+- `sections/footer.liquid`：原 Horizon footer 已替换为 LOXP footer；当前不再参与渲染（保留文件以兼容旧 footer 分组）
+- `snippets/loxp-footer.liquid`：实际渲染的 Footer 区块
 - `sections/loxp-hero.liquid`
 - `sections/loxp-home-images.liquid`
 - `sections/loxp-collection.liquid`

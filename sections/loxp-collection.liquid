@@ -20,10 +20,6 @@
             {%- if seen_models contains marker -%}{%- continue -%}{%- endif -%}
             {%- assign seen_models = seen_models | append: marker -%}
 
-            {%- comment -%}
-              The model strip uses the product selected in a Main model block when
-              available, so the strip and the big block point at the same main color.
-            {%- endcomment -%}
             {%- assign strip_product = product -%}
             {%- for block in section.blocks -%}
               {%- if block.type == 'model' -%}
@@ -66,125 +62,155 @@
     </div>
 
     <div class="loxp-collection__groups">
-      {% for block in section.blocks %}
+      {%- assign seen_models = ',' -%}
+      {%- assign group_position = 0 -%}
+      {%- for collection_product in collection.products -%}
         {%- liquid
-          assign product = block.settings.product
-          assign is_reversed = forloop.index0 | modulo: 2
+          assign model_key = collection_product.metafields.custom.model.value | strip | downcase
+          if model_key == blank
+            assign model_key = collection_product.handle
+          endif
+          assign marker = ',' | append: model_key | append: ','
         -%}
-        {%- if product != blank -%}
-          {%- liquid
-            assign current_model_key = product.metafields.custom.model.value | strip | downcase
-            if current_model_key == blank
-              assign current_model_key = product.handle
-            endif
-            assign main_image = product.featured_image
-            assign big_subtitle = product.description | strip_html | truncate: 160
-          -%}
-          {%- capture main_shop_url -%}{%- render 'loxp-product-shop-url', product: product -%}{%- endcapture -%}
-          {%- assign main_shop_url = main_shop_url | strip -%}
+        {%- if seen_models contains marker -%}{%- continue -%}{%- endif -%}
+        {%- assign seen_models = seen_models | append: marker -%}
 
-          <div class="loxp-collection__group{% if is_reversed == 1 %} loxp-collection__group--reverse{% endif %}" {{ block.shopify_attributes }}>
-            <a class="loxp-collection__media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
-              {% render 'loxp-image',
-                image: main_image,
-                alt: product.title,
-                class_name: 'loxp-collection__main-image',
-                sizes: '(min-width: 990px) 50vw, 45vw',
-                widths: '750, 1080, 1500, 1920, 2560',
-                base_width: 1920
-              %}
-            </a>
-            <div class="loxp-collection__group-text">
-              <h2 class="loxp-collection__group-title">{{ product.title | escape }}</h2>
-              {%- if big_subtitle != blank -%}
-                <p class="loxp-collection__group-subtitle">{{ big_subtitle | escape }}</p>
-              {%- endif -%}
-              <a
-                class="loxp-button loxp-button--black{% if main_shop_url == blank %} is-disabled{% endif %}"
-                {% if main_shop_url != blank %}href="{{ main_shop_url }}" target="_blank" rel="noopener"{% else %}aria-disabled="true" tabindex="-1"{% endif %}
-              >
-                {{ settings.loxp_shop_now_label | escape }}
-                <img class="loxp-button__arrow" src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="8" height="12">
-              </a>
-            </div>
-          </div>
-
-          {%- capture group_cards -%}
-            {%- for sibling in collection.products -%}
+        {%- comment -%}
+          Groups are generated from the current collection's products, so every
+          series collection gets its own groups. A "model" block can optionally
+          choose the primary color product for its model.
+        {%- endcomment -%}
+        {%- assign group_product = collection_product -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'model' -%}
+            {%- assign block_product = block.settings.product -%}
+            {%- if block_product != blank -%}
               {%- liquid
-                assign sibling_model_key = sibling.metafields.custom.model.value | strip | downcase
-                if sibling_model_key == blank
-                  assign sibling_model_key = sibling.handle
+                assign block_model_key = block_product.metafields.custom.model.value | strip | downcase
+                if block_model_key == blank
+                  assign block_model_key = block_product.handle
                 endif
               -%}
-              {%- if sibling_model_key == current_model_key and sibling.handle != product.handle -%}
-                {%- liquid
-                  assign card_color = sibling.metafields.custom.color.value
-                  assign card_title = sibling.title
-                  if card_color != blank
-                    assign title_downcase = card_title | downcase
-                    assign color_downcase = card_color | downcase
-                    unless title_downcase contains color_downcase
-                      assign card_title = card_title | append: ' ' | append: card_color
-                    endunless
-                  endif
-                  assign card_subtitle = sibling.metafields.custom.subtitle.value
-                -%}
-                {%- capture card_shop_url -%}{%- render 'loxp-product-shop-url', product: sibling -%}{%- endcapture -%}
-                {%- assign card_shop_url = card_shop_url | strip -%}
+              {%- if block_model_key == model_key -%}
+                {%- assign group_product = block_product -%}
+                {%- break -%}
+              {%- endif -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
 
-                <div class="loxp-vcard">
-                  <a class="loxp-vcard__media" href="{{ sibling.url }}" aria-label="{{ card_title | escape }}">
-                    {% render 'loxp-image',
-                      image: sibling.featured_image,
-                      alt: card_title,
-                      class_name: 'loxp-vcard__image',
-                      sizes: '(min-width: 990px) 36vw, 80vw',
-                      widths: '480, 750, 1080, 1500',
-                      base_width: 1500
-                    %}
-                  </a>
-                  <div class="loxp-vcard__body">
-                    <a class="loxp-vcard__title" href="{{ sibling.url }}">{{ card_title | escape }}</a>
-                    {%- if card_subtitle != blank -%}
-                      <p class="loxp-vcard__subtitle">{{ card_subtitle | escape }}</p>
-                    {%- endif -%}
-                    <div class="loxp-vcard__actions">
-                      <a
-                        class="loxp-button loxp-button--black loxp-button--small{% if card_shop_url == blank %} is-disabled{% endif %}"
-                        {% if card_shop_url != blank %}href="{{ card_shop_url }}" target="_blank" rel="noopener"{% else %}aria-disabled="true" tabindex="-1"{% endif %}
-                      >
-                        {{ settings.loxp_shop_now_label | escape }}
-                        <img class="loxp-button__arrow" src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="8" height="12">
-                      </a>
-                      <a class="loxp-text-link" href="{{ sibling.url }}">
-                        {{ settings.loxp_learn_more_label | escape }}
-                      </a>
-                    </div>
+        {%- liquid
+          assign is_reversed = group_position | modulo: 2
+          assign big_subtitle = group_product.description | strip_html | truncate: 160
+        -%}
+        {%- capture main_shop_url -%}{%- render 'loxp-product-shop-url', product: group_product -%}{%- endcapture -%}
+        {%- assign main_shop_url = main_shop_url | strip -%}
+
+        <div class="loxp-collection__group{% if is_reversed == 1 %} loxp-collection__group--reverse{% endif %}" data-loxp-model="{{ model_key | escape }}">
+          <a class="loxp-collection__media" href="{{ group_product.url }}" aria-label="{{ group_product.title | escape }}">
+            {% render 'loxp-image',
+              image: group_product.featured_image,
+              alt: group_product.title,
+              class_name: 'loxp-collection__main-image',
+              sizes: '(min-width: 990px) 50vw, 45vw',
+              widths: '750, 1080, 1500, 1920, 2560',
+              base_width: 1920
+            %}
+          </a>
+          <div class="loxp-collection__group-text">
+            <h2 class="loxp-collection__group-title">{{ group_product.title | escape }}</h2>
+            {%- if big_subtitle != blank -%}
+              <p class="loxp-collection__group-subtitle">{{ big_subtitle | escape }}</p>
+            {%- endif -%}
+            <a
+              class="loxp-button loxp-button--black{% if main_shop_url == blank %} is-disabled{% endif %}"
+              {% if main_shop_url != blank %}href="{{ main_shop_url }}" target="_blank" rel="noopener"{% else %}aria-disabled="true" tabindex="-1"{% endif %}
+            >
+              {{ settings.loxp_shop_now_label | escape }}
+              <img class="loxp-button__arrow" src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="8" height="12">
+            </a>
+          </div>
+        </div>
+
+        {%- capture group_cards -%}
+          {%- for sibling in collection.products -%}
+            {%- liquid
+              assign sibling_model_key = sibling.metafields.custom.model.value | strip | downcase
+              if sibling_model_key == blank
+                assign sibling_model_key = sibling.handle
+              endif
+            -%}
+            {%- if sibling_model_key == model_key and sibling.handle != group_product.handle -%}
+              {%- liquid
+                assign card_color = sibling.metafields.custom.color.value
+                assign card_title = sibling.title
+                if card_color != blank
+                  assign title_downcase = card_title | downcase
+                  assign color_downcase = card_color | downcase
+                  unless title_downcase contains color_downcase
+                    assign card_title = card_title | append: ' ' | append: card_color
+                  endunless
+                endif
+                assign card_subtitle = sibling.metafields.custom.subtitle.value
+              -%}
+              {%- capture card_shop_url -%}{%- render 'loxp-product-shop-url', product: sibling -%}{%- endcapture -%}
+              {%- assign card_shop_url = card_shop_url | strip -%}
+
+              <div class="loxp-vcard">
+                <a class="loxp-vcard__media" href="{{ sibling.url }}" aria-label="{{ card_title | escape }}">
+                  {% render 'loxp-image',
+                    image: sibling.featured_image,
+                    alt: card_title,
+                    class_name: 'loxp-vcard__image',
+                    sizes: '(min-width: 990px) 36vw, 80vw',
+                    widths: '480, 750, 1080, 1500',
+                    base_width: 1500
+                  %}
+                </a>
+                <div class="loxp-vcard__body">
+                  <a class="loxp-vcard__title" href="{{ sibling.url }}">{{ card_title | escape }}</a>
+                  {%- if card_subtitle != blank -%}
+                    <p class="loxp-vcard__subtitle">{{ card_subtitle | escape }}</p>
+                  {%- endif -%}
+                  <div class="loxp-vcard__actions">
+                    <a
+                      class="loxp-button loxp-button--black loxp-button--small{% if card_shop_url == blank %} is-disabled{% endif %}"
+                      {% if card_shop_url != blank %}href="{{ card_shop_url }}" target="_blank" rel="noopener"{% else %}aria-disabled="true" tabindex="-1"{% endif %}
+                    >
+                      {{ settings.loxp_shop_now_label | escape }}
+                      <img class="loxp-button__arrow" src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="8" height="12">
+                    </a>
+                    <a class="loxp-text-link" href="{{ sibling.url }}">
+                      {{ settings.loxp_learn_more_label | escape }}
+                    </a>
                   </div>
                 </div>
-              {%- endif -%}
-            {%- endfor -%}
-          {%- endcapture -%}
-          {%- assign group_cards = group_cards | strip -%}
-
-          {%- if group_cards != blank -%}
-            <div class="loxp-variants" data-loxp-slider>
-              <button type="button" class="loxp-variants__arrow loxp-variants__arrow--prev" aria-label="Previous colors" data-loxp-slider-prev>
-                <img src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="10" height="16">
-              </button>
-              <div class="loxp-variants__track loxp-slider__track" data-loxp-slider-track>
-                {{ group_cards }}
               </div>
-              <button type="button" class="loxp-variants__arrow loxp-variants__arrow--next" aria-label="Next colors" data-loxp-slider-next>
-                <img src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="10" height="16">
-              </button>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- assign group_cards = group_cards | strip -%}
+
+        {%- if group_cards != blank -%}
+          <div class="loxp-variants" data-loxp-slider>
+            <button type="button" class="loxp-variants__arrow loxp-variants__arrow--prev" aria-label="Previous colors" data-loxp-slider-prev>
+              <img src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="10" height="16">
+            </button>
+            <div class="loxp-variants__track loxp-slider__track" data-loxp-slider-track>
+              {{ group_cards }}
             </div>
-          {%- endif -%}
-        {%- elsif request.design_mode -%}
-          <div class="loxp-collection__placeholder">Choose a main product for this block.</div>
+            <button type="button" class="loxp-variants__arrow loxp-variants__arrow--next" aria-label="Next colors" data-loxp-slider-next>
+              <img src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="10" height="16">
+            </button>
+          </div>
         {%- endif -%}
-      {% endfor %}
+
+        {%- assign group_position = group_position | plus: 1 -%}
+      {%- endfor -%}
+
+      {%- if collection.products.size == 0 -%}
+        <div class="loxp-collection__placeholder">Add products to this collection to show models.</div>
+      {%- endif -%}
     </div>
   </div>
 {%- endif -%}
@@ -197,13 +223,13 @@
   "blocks": [
     {
       "type": "model",
-      "name": "Main model",
+      "name": "Primary color",
       "settings": [
         {
           "type": "product",
           "id": "product",
-          "label": "Primary product (main color)",
-          "info": "Other color products in this collection with the same custom.model will appear in the slider."
+          "label": "Primary product",
+          "info": "Optional. This product becomes the main color for its model. Groups are generated automatically from the current collection; other color products with the same custom.model go in the slider."
         }
       ]
     }

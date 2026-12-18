@@ -2197,5 +2197,114 @@
         "info": "One per line, format: label|value"
       }
     ]
+  },
+  {
+    "name": "LOXP Footer",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Discord"
+      },
+      {
+        "type": "text",
+        "id": "loxp_footer_discord_heading",
+        "label": "Discord heading",
+        "default": "JOIN LOXP DISCORD"
+      },
+      {
+        "type": "textarea",
+        "id": "loxp_footer_discord_body",
+        "label": "Discord text",
+        "default": "Get product support, access exclusive giveaways, and connect with the LOXP community."
+      },
+      {
+        "type": "text",
+        "id": "loxp_footer_discord_cta_label",
+        "label": "Discord button label",
+        "default": "JOIN THE COMMUNITY"
+      },
+      {
+        "type": "url",
+        "id": "loxp_footer_discord_url",
+        "label": "Discord link",
+        "default": "https://discord.com"
+      },
+      {
+        "type": "header",
+        "content": "Product column"
+      },
+      {
+        "type": "text",
+        "id": "loxp_footer_product_heading",
+        "label": "Product column heading",
+        "default": "Product"
+      },
+      {
+        "type": "link_list",
+        "id": "loxp_footer_product_menu",
+        "label": "Product column menu",
+        "info": "If this menu is empty, collections will be listed instead."
+      },
+      {
+        "type": "header",
+        "content": "Contact column"
+      },
+      {
+        "type": "text",
+        "id": "loxp_footer_contact_heading",
+        "label": "Contact column heading",
+        "default": "Contact Us"
+      },
+      {
+        "type": "text",
+        "id": "loxp_footer_email",
+        "label": "Email",
+        "default": "supportxys@163.com"
+      },
+      {
+        "type": "url",
+        "id": "loxp_footer_instagram_url",
+        "label": "Instagram URL",
+        "default": "https://www.instagram.com/loxp_global"
+      },
+      {
+        "type": "text",
+        "id": "loxp_footer_instagram_label",
+        "label": "Instagram label",
+        "default": "@loxp_global"
+      },
+      {
+        "type": "url",
+        "id": "loxp_footer_facebook_url",
+        "label": "Facebook URL",
+        "default": "https://www.facebook.com/loxp"
+      },
+      {
+        "type": "text",
+        "id": "loxp_footer_facebook_label",
+        "label": "Facebook label",
+        "default": "@loxp"
+      },
+      {
+        "type": "header",
+        "content": "Amazon column"
+      },
+      {
+        "type": "text",
+        "id": "loxp_footer_amazon_heading",
+        "label": "Amazon column heading",
+        "default": "Buy on the LOXP Amazon Store"
+      },
+      {
+        "type": "header",
+        "content": "Bottom"
+      },
+      {
+        "type": "text",
+        "id": "loxp_footer_copyright",
+        "label": "Copyright",
+        "default": "© 2026 LOXP. All rights reserved."
+      }
+    ]
   }
 ]
