@@ -1,0 +1,14 @@
+{%- doc -%}
+  Builds a srcset string for a Shopify image.
+
+  @param {object} image - A Shopify image object
+  @param {string} [widths] - Comma separated list of widths
+{%- enddoc -%}
+{%- if image != blank -%}
+  {%- assign widths = widths | default: '480, 750, 1080, 1500, 1920, 2560' -%}
+  {%- assign width_list = widths | split: ', ' -%}
+  {%- for w in width_list -%}
+    {%- assign w_int = w | plus: 0 -%}
+    {{- image | image_url: width: w_int -}} {{ w_int }}w{%- unless forloop.last -%}, {% endunless -%}
+  {%- endfor -%}
+{%- endif -%}

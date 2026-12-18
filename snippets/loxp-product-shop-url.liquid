@@ -1,0 +1,51 @@
+{%- doc -%}
+  Outputs the Amazon URL for a product for the current localization country.
+  Product-level metafields take priority. If they're empty, falls back to the
+  product's selected/first variant metafields for compatibility.
+
+  @param {object} product - The product
+{%- enddoc -%}
+{%- liquid
+  assign p = product
+  assign country_code = localization.country.iso_code | upcase
+  assign url = ''
+  assign links = p.metafields.custom.amazon_links.value
+  if links != blank
+    assign url = links[country_code]
+    if url == blank
+      assign lower_code = country_code | downcase
+      assign url = links[lower_code]
+    endif
+    if url == blank and country_code == 'GB'
+      assign url = links['UK']
+    endif
+    if url == blank and country_code == 'UK'
+      assign url = links['GB']
+    endif
+  endif
+  if url == blank
+    assign url = p.metafields.custom.amazon_url.value
+  endif
+
+  if url == blank
+    assign fallback_variant = p.selected_or_first_available_variant
+    assign links = fallback_variant.metafields.custom.amazon_links.value
+    if links != blank
+      assign url = links[country_code]
+      if url == blank
+        assign lower_code = country_code | downcase
+        assign url = links[lower_code]
+      endif
+      if url == blank and country_code == 'GB'
+        assign url = links['UK']
+      endif
+      if url == blank and country_code == 'UK'
+        assign url = links['GB']
+      endif
+    endif
+    if url == blank
+      assign url = fallback_variant.metafields.custom.amazon_url.value
+    endif
+  endif
+-%}
+{%- if url != blank -%}{{ url }}{%- endif -%}

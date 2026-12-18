@@ -1,0 +1,42 @@
+{%- doc -%}
+  Country/region selector. Uses Shopify's localization form.
+
+  @param {string} [suffix] - Makes IDs unique when rendered more than once on a page
+{%- enddoc -%}
+{%- liquid
+  assign suffix = suffix | default: 'header'
+  assign form_id = 'LoxpCountryForm-' | append: suffix
+-%}
+{%- form 'localization', id: form_id, class: 'loxp-country-form' -%}
+  <input type="hidden" name="language_code" value="{{ localization.language.iso_code }}">
+  <details class="loxp-country" data-loxp-country>
+    <summary class="loxp-country__toggle" aria-label="Country/region: {{ localization.country.name }}">
+      <span class="loxp-country__code">{{ localization.country.iso_code }}</span>
+      <img
+        src="{{ 'icon-chevron.svg' | asset_url }}"
+        alt=""
+        width="10"
+        height="10"
+        class="loxp-country__chevron"
+        loading="lazy"
+      >
+    </summary>
+    <div class="loxp-country__menu">
+      <p class="loxp-country__title">Country/region</p>
+      <ul class="loxp-country__list">
+        {% for country in localization.available_countries %}
+          <li>
+            <button
+              type="submit"
+              name="country_code"
+              value="{{ country.iso_code }}"
+              class="loxp-country__option{% if country.iso_code == localization.country.iso_code %} is-current{% endif %}"
+            >
+              {{ country.name }}
+            </button>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </details>
+{%- endform -%}

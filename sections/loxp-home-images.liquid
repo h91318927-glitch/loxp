@@ -1,0 +1,87 @@
+<div class="loxp-homeimages">
+  {% for block in section.blocks %}
+    {%- liquid
+      assign desktop_image = block.settings.image
+      assign mobile_image = block.settings.mobile_image
+      assign fallback_image = desktop_image | default: mobile_image
+    -%}
+    <div class="loxp-homeimages__item" {{ block.shopify_attributes }}>
+      {%- if fallback_image != blank -%}
+        {%- capture block_media -%}
+          <picture class="loxp-homeimages__picture">
+            {%- if mobile_image != blank -%}
+              {%- capture mobile_srcset -%}{% render 'loxp-srcset', image: mobile_image, widths: '480, 750, 1080, 1500' %}{%- endcapture -%}
+              <source media="(max-width: 749px)" srcset="{{ mobile_srcset | strip }}" sizes="100vw">
+            {%- endif -%}
+            {% render 'loxp-image',
+              image: fallback_image,
+              alt: block.settings.alt,
+              class_name: 'loxp-homeimages__img',
+              sizes: '100vw',
+              widths: '750, 1080, 1500, 1920, 2560, 3840',
+              base_width: 1920
+            %}
+          </picture>
+        {%- endcapture -%}
+        {%- if block.settings.link != blank -%}
+          <a class="loxp-homeimages__link" href="{{ block.settings.link }}">{{ block_media }}</a>
+        {%- else -%}
+          {{ block_media }}
+        {%- endif -%}
+      {%- elsif request.design_mode -%}
+        <div class="loxp-homeimages__empty">Add an image in the theme editor.</div>
+      {%- endif -%}
+    </div>
+  {% endfor %}
+</div>
+
+{% schema %}
+{
+  "name": "LOXP Home Images",
+  "class": "loxp-homeimages-section",
+  "max_blocks": 20,
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Desktop image",
+          "info": "Suggested 3840 px wide."
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image",
+          "info": "Suggested 1500 px wide (designed at 750 px)."
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Alt text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LOXP Home Images",
+      "blocks": [
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

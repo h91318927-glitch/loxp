@@ -1,0 +1,364 @@
+{%- liquid
+  assign country_lines = settings.loxp_beta_countries | newline_to_br | split: '<br />'
+  assign last_name_label = section.settings.last_name_label | default: 'Last name'
+  assign first_name_label = section.settings.first_name_label | default: 'First name'
+  assign country_label = section.settings.country_label | default: 'Country/region'
+  assign email_label = section.settings.email_label | default: 'Email'
+  assign street_label = section.settings.street_label | default: 'Street address'
+  assign city_label = section.settings.city_label | default: 'City'
+  assign state_label = section.settings.state_label | default: 'State/Province'
+  assign zip_label = section.settings.zip_label | default: 'ZIP/Postal code'
+  assign submit_label = section.settings.submit_label | default: 'Continue'
+  assign loading_label = section.settings.submit_loading_label | default: 'Submitting...'
+-%}
+<div class="loxp-form-section loxp-container">
+  <form
+    class="loxp-form loxp-beta-form"
+    data-loxp-form
+    data-form-type="beta"
+    data-endpoint="{{ section.settings.endpoint_url | escape }}"
+    data-success-message="{{ section.settings.success_message | escape }}"
+    data-error-message="{{ section.settings.error_message | escape }}"
+    novalidate
+  >
+    <div class="loxp-form__row">
+      <div class="loxp-field">
+        <label class="visually-hidden" for="BetaLastName-{{ section.id }}">{{ last_name_label }}</label>
+        <input
+          type="text"
+          id="BetaLastName-{{ section.id }}"
+          name="last_name"
+          placeholder="{{ last_name_label }}"
+          autocomplete="family-name"
+          required
+          data-error-message="{{ section.settings.required_error | escape }}"
+        >
+        <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.required_error | escape }}</p>
+      </div>
+      <div class="loxp-field">
+        <label class="visually-hidden" for="BetaFirstName-{{ section.id }}">{{ first_name_label }}</label>
+        <input
+          type="text"
+          id="BetaFirstName-{{ section.id }}"
+          name="first_name"
+          placeholder="{{ first_name_label }}"
+          autocomplete="given-name"
+          required
+          data-error-message="{{ section.settings.required_error | escape }}"
+        >
+        <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.required_error | escape }}</p>
+      </div>
+    </div>
+
+    <div class="loxp-field">
+      <label class="visually-hidden" for="BetaCountry-{{ section.id }}">{{ country_label }}</label>
+      <div class="loxp-field__select">
+        <span class="loxp-field__mini-label" aria-hidden="true">{{ country_label }}</span>
+        <select
+          id="BetaCountry-{{ section.id }}"
+          name="country"
+          required
+          data-error-message="{{ section.settings.required_error | escape }}"
+        >
+          {% for line in country_lines %}
+            {%- assign parts = line | split: '|' -%}
+            {%- assign display = parts[0] | strip -%}
+            {%- if display != blank -%}
+              <option value="{{ parts[1] | default: display | strip }}">{{ display }}</option>
+            {%- endif -%}
+          {% endfor %}
+        </select>
+        <img class="loxp-field__chevron" src="{{ 'icon-chevron.svg' | asset_url }}" alt="" width="13" height="13">
+      </div>
+      <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.required_error | escape }}</p>
+    </div>
+
+    <div class="loxp-field">
+      <label class="visually-hidden" for="BetaEmail-{{ section.id }}">{{ email_label }}</label>
+      <input
+        type="email"
+        id="BetaEmail-{{ section.id }}"
+        name="email"
+        placeholder="{{ email_label }}"
+        autocomplete="email"
+        required
+        data-error-message="{{ section.settings.required_error | escape }}"
+        data-email-error="{{ section.settings.email_error | escape }}"
+      >
+      <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.required_error | escape }}</p>
+    </div>
+
+    <div class="loxp-field">
+      <label class="visually-hidden" for="BetaStreet-{{ section.id }}">{{ street_label }}</label>
+      <input
+        type="text"
+        id="BetaStreet-{{ section.id }}"
+        name="address"
+        placeholder="{{ street_label }}"
+        autocomplete="street-address"
+        required
+        data-error-message="{{ section.settings.required_error | escape }}"
+      >
+      <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.required_error | escape }}</p>
+    </div>
+
+    <div class="loxp-field">
+      <label class="visually-hidden" for="BetaCity-{{ section.id }}">{{ city_label }}</label>
+      <input
+        type="text"
+        id="BetaCity-{{ section.id }}"
+        name="city"
+        placeholder="{{ city_label }}"
+        autocomplete="address-level2"
+        required
+        data-error-message="{{ section.settings.required_error | escape }}"
+      >
+      <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.required_error | escape }}</p>
+    </div>
+
+    <div class="loxp-field">
+      <label class="visually-hidden" for="BetaState-{{ section.id }}">{{ state_label }}</label>
+      <input
+        type="text"
+        id="BetaState-{{ section.id }}"
+        name="state"
+        placeholder="{{ state_label }}"
+        autocomplete="address-level1"
+        required
+        data-error-message="{{ section.settings.required_error | escape }}"
+      >
+      <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.required_error | escape }}</p>
+    </div>
+
+    <div class="loxp-field">
+      <label class="visually-hidden" for="BetaZip-{{ section.id }}">{{ zip_label }}</label>
+      <input
+        type="text"
+        id="BetaZip-{{ section.id }}"
+        name="zip"
+        placeholder="{{ zip_label }}"
+        autocomplete="postal-code"
+        required
+        data-error-message="{{ section.settings.required_error | escape }}"
+      >
+      <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.required_error | escape }}</p>
+    </div>
+
+    <div class="loxp-checkbox">
+      <input
+        type="checkbox"
+        id="BetaNda-{{ section.id }}"
+        name="nda"
+        required
+        data-error-message="{{ section.settings.nda_error | escape }}"
+      >
+      <label for="BetaNda-{{ section.id }}">
+        <span class="loxp-checkbox__label">{{ section.settings.nda_label | escape }}</span>
+        {%- if section.settings.nda_description != blank -%}
+          <span class="loxp-checkbox__desc">{{ section.settings.nda_description | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.nda_link_label != blank and section.settings.nda_link_url != blank -%}
+          <a class="loxp-checkbox__link" href="{{ section.settings.nda_link_url }}" target="_blank" rel="noopener">
+            {{ section.settings.nda_link_label | escape }}
+          </a>
+        {%- endif -%}
+      </label>
+      <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.nda_error | escape }}</p>
+    </div>
+
+    <div class="loxp-checkbox">
+      <input type="checkbox" id="BetaNotify-{{ section.id }}" name="notify" checked>
+      <label for="BetaNotify-{{ section.id }}">
+        <span class="loxp-checkbox__label">{{ section.settings.notify_label | escape }}</span>
+        {%- if section.settings.notify_description != blank -%}
+          <span class="loxp-checkbox__desc">{{ section.settings.notify_description | escape }}</span>
+        {%- endif -%}
+      </label>
+    </div>
+
+    <div class="loxp-checkbox">
+      <input type="checkbox" id="BetaTest-{{ section.id }}" name="test" checked>
+      <label for="BetaTest-{{ section.id }}">
+        <span class="loxp-checkbox__label">{{ section.settings.test_label | escape }}</span>
+        {%- if section.settings.test_description != blank -%}
+          <span class="loxp-checkbox__desc">{{ section.settings.test_description | escape }}</span>
+        {%- endif -%}
+      </label>
+    </div>
+
+    <div class="loxp-form__status" data-loxp-status role="status" aria-live="polite" hidden></div>
+
+    <button
+      type="submit"
+      class="loxp-button loxp-button--blue loxp-form__submit"
+      data-loxp-submit
+      data-label="{{ submit_label | escape }}"
+      data-loading-label="{{ loading_label | escape }}"
+    >
+      <span data-loxp-submit-label>{{ submit_label }}</span>
+      <span class="loxp-form__spinner" data-loxp-spinner hidden aria-hidden="true"></span>
+    </button>
+  </form>
+</div>
+
+{% schema %}
+{
+  "name": "LOXP Beta Form",
+  "class": "loxp-beta-form-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Form"
+    },
+    {
+      "type": "text",
+      "id": "endpoint_url",
+      "label": "Submit endpoint URL",
+      "info": "The Cloudflare Workers endpoint that receives this form's JSON.",
+      "default": ""
+    },
+    {
+      "type": "text",
+      "id": "last_name_label",
+      "label": "Last name label",
+      "default": "Last name"
+    },
+    {
+      "type": "text",
+      "id": "first_name_label",
+      "label": "First name label",
+      "default": "First name"
+    },
+    {
+      "type": "text",
+      "id": "country_label",
+      "label": "Country label",
+      "default": "Country/region"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email label",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "street_label",
+      "label": "Street address label",
+      "default": "Street address"
+    },
+    {
+      "type": "text",
+      "id": "city_label",
+      "label": "City label",
+      "default": "City"
+    },
+    {
+      "type": "text",
+      "id": "state_label",
+      "label": "State/Province label",
+      "default": "State/Province"
+    },
+    {
+      "type": "text",
+      "id": "zip_label",
+      "label": "ZIP/Postal code label",
+      "default": "ZIP/Postal code"
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit button",
+      "default": "Continue"
+    },
+    {
+      "type": "text",
+      "id": "submit_loading_label",
+      "label": "Submit loading button",
+      "default": "Submitting..."
+    },
+    {
+      "type": "text",
+      "id": "required_error",
+      "label": "Required field error",
+      "default": "Please fill out this field."
+    },
+    {
+      "type": "text",
+      "id": "email_error",
+      "label": "Email error",
+      "default": "Please enter a valid email address."
+    },
+    {
+      "type": "text",
+      "id": "nda_error",
+      "label": "NDA checkbox error",
+      "default": "Please accept the confidentiality agreement."
+    },
+    {
+      "type": "textarea",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thank you. Your submission has been received."
+    },
+    {
+      "type": "textarea",
+      "id": "error_message",
+      "label": "Error message",
+      "default": "Something went wrong. Please try again."
+    },
+    {
+      "type": "header",
+      "content": "Checkboxes"
+    },
+    {
+      "type": "text",
+      "id": "nda_label",
+      "label": "NDA label",
+      "default": "LOXP Confidentiality Agreement"
+    },
+    {
+      "type": "textarea",
+      "id": "nda_description",
+      "label": "NDA description",
+      "default": "If you participate in the product testing program, you'll be required to sign a confidentiality agreement (NDA) and strictly comply with its terms. Please confirm that you're willing to sign the NDA and understand the legal consequences of breaching it."
+    },
+    {
+      "type": "text",
+      "id": "nda_link_label",
+      "label": "NDA link label",
+      "default": ""
+    },
+    {
+      "type": "text",
+      "id": "nda_link_url",
+      "label": "NDA link URL",
+      "default": ""
+    },
+    {
+      "type": "text",
+      "id": "notify_label",
+      "label": "Notification label",
+      "default": "Notifications"
+    },
+    {
+      "type": "textarea",
+      "id": "notify_description",
+      "label": "Notification description",
+      "default": "Receive emails from LOXP about product testing. We'll only contact you about testing and won't use your information for marketing or sales purposes."
+    },
+    {
+      "type": "text",
+      "id": "test_label",
+      "label": "Testing label",
+      "default": "Are you willing to participate in product testing?"
+    },
+    {
+      "type": "textarea",
+      "id": "test_description",
+      "label": "Testing description",
+      "default": "If selected, you'll be invited to our Discord group to share questions and photos from using the products. With your permission, your feedback and photos may appear on our official website and social channels."
+    }
+  ]
+}
+{% endschema %}

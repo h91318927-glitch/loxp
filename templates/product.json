@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "product": {
+      "type": "loxp-product",
+      "settings": {}
+    }
+  },
+  "order": [
+    "product"
+  ]
+}

@@ -1,0 +1,74 @@
+{%- liquid
+  assign align = section.settings.alignment | default: 'left'
+  assign bg = section.settings.background_color | default: '#ffffff'
+-%}
+<section class="loxp-page-hero loxp-page-hero--{{ align }}" style="background-color: {{ bg }};">
+  <div class="loxp-page-hero__inner loxp-container">
+    <div class="loxp-page-hero__content">
+      {%- if section.settings.heading != blank -%}
+        <h1 class="loxp-page-hero__heading">{{ section.settings.heading | escape }}</h1>
+      {%- endif -%}
+      {%- if section.settings.body != blank -%}
+        <div class="loxp-page-hero__body">{{ section.settings.body | newline_to_br }}</div>
+      {%- endif -%}
+    </div>
+    {%- if section.settings.image != blank -%}
+      <div class="loxp-page-hero__media">
+        {% render 'loxp-image',
+          image: section.settings.image,
+          alt: section.settings.heading,
+          class_name: 'loxp-page-hero__image',
+          sizes: '(min-width: 990px) 420px, 40vw',
+          widths: '420, 750, 1080',
+          base_width: 840
+        %}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "LOXP Page Hero",
+  "class": "loxp-page-hero-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Page title"
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Text"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    }
+  ],
+  "presets": [
+    {
+      "name": "LOXP Page Hero"
+    }
+  ]
+}
+{% endschema %}

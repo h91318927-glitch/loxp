@@ -1,0 +1,49 @@
+{
+  "sections": {
+    "hero": {
+      "type": "loxp-hero",
+      "blocks": {
+        "slide-1": {
+          "type": "slide",
+          "settings": {}
+        },
+        "slide-2": {
+          "type": "slide",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "slide-1",
+        "slide-2"
+      ],
+      "settings": {
+        "autoplay": true,
+        "autoplay_seconds": 5,
+        "show_dots": true,
+        "show_arrows": true
+      }
+    },
+    "home_images": {
+      "type": "loxp-home-images",
+      "blocks": {
+        "image-1": {
+          "type": "image",
+          "settings": {}
+        },
+        "image-2": {
+          "type": "image",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "image-1",
+        "image-2"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "home_images"
+  ]
+}

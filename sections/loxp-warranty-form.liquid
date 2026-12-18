@@ -1,0 +1,247 @@
+{%- liquid
+  assign channel_lines = settings.loxp_warranty_channels | newline_to_br | split: '<br />'
+  assign channel_label = section.settings.channel_label | default: 'Purchase channel'
+  assign last_name_label = section.settings.last_name_label | default: 'Last name'
+  assign first_name_label = section.settings.first_name_label | default: 'First name'
+  assign order_label = section.settings.order_number_label | default: 'Order number'
+  assign submit_label = section.settings.submit_label | default: 'Submit'
+  assign loading_label = section.settings.submit_loading_label | default: 'Submitting...'
+  assign invitation_url = section.settings.invitation_url | default: '/pages/beta'
+-%}
+<div class="loxp-form-section loxp-container">
+  <form
+    class="loxp-form loxp-warranty-form"
+    data-loxp-form
+    data-form-type="warranty"
+    data-endpoint="{{ section.settings.endpoint_url | escape }}"
+    data-success-message="{{ section.settings.success_message | escape }}"
+    data-error-message="{{ section.settings.error_message | escape }}"
+    novalidate
+  >
+    <div class="loxp-field">
+      <label class="visually-hidden" for="WarrantyChannel-{{ section.id }}">{{ channel_label }}</label>
+      <div class="loxp-field__select">
+        <span class="loxp-field__mini-label" aria-hidden="true">{{ channel_label }}</span>
+        <select
+          id="WarrantyChannel-{{ section.id }}"
+          name="channel"
+          required
+          data-error-message="{{ section.settings.channel_error | escape }}"
+        >
+          {% for line in channel_lines %}
+            {%- assign parts = line | split: '|' -%}
+            {%- assign display = parts[0] | strip -%}
+            {%- if display != blank -%}
+              <option value="{{ parts[1] | default: display | strip }}">{{ display }}</option>
+            {%- endif -%}
+          {% endfor %}
+        </select>
+        <img class="loxp-field__chevron" src="{{ 'icon-chevron.svg' | asset_url }}" alt="" width="13" height="13">
+      </div>
+      <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.channel_error | escape }}</p>
+    </div>
+
+    <div class="loxp-field">
+      <label class="visually-hidden" for="WarrantyLastName-{{ section.id }}">{{ last_name_label }}</label>
+      <input
+        type="text"
+        id="WarrantyLastName-{{ section.id }}"
+        name="last_name"
+        placeholder="{{ last_name_label }}"
+        autocomplete="family-name"
+        required
+        data-error-message="{{ section.settings.last_name_error | escape }}"
+      >
+      <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.last_name_error | escape }}</p>
+    </div>
+
+    <div class="loxp-field">
+      <label class="visually-hidden" for="WarrantyFirstName-{{ section.id }}">{{ first_name_label }}</label>
+      <input
+        type="text"
+        id="WarrantyFirstName-{{ section.id }}"
+        name="first_name"
+        placeholder="{{ first_name_label }}"
+        autocomplete="given-name"
+        required
+        data-error-message="{{ section.settings.first_name_error | escape }}"
+      >
+      <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.first_name_error | escape }}</p>
+    </div>
+
+    <div class="loxp-field">
+      <label class="visually-hidden" for="WarrantyOrder-{{ section.id }}">{{ order_label }}</label>
+      <input
+        type="text"
+        id="WarrantyOrder-{{ section.id }}"
+        name="order_number"
+        placeholder="{{ order_label }}"
+        autocomplete="off"
+        required
+        data-error-message="{{ section.settings.order_number_error | escape }}"
+      >
+      <p class="loxp-field__error" data-loxp-error hidden>{{ section.settings.order_number_error | escape }}</p>
+    </div>
+
+    <div class="loxp-form__status" data-loxp-status role="status" aria-live="polite" hidden></div>
+
+    <button
+      type="submit"
+      class="loxp-button loxp-button--blue loxp-form__submit"
+      data-loxp-submit
+      data-label="{{ submit_label | escape }}"
+      data-loading-label="{{ loading_label | escape }}"
+    >
+      <span data-loxp-submit-label>{{ submit_label }}</span>
+      <span class="loxp-form__spinner" data-loxp-spinner hidden aria-hidden="true"></span>
+    </button>
+  </form>
+
+  <div class="loxp-modal" data-loxp-invitation hidden>
+    <div class="loxp-modal__backdrop" data-loxp-invitation-close></div>
+    <div class="loxp-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="LoxpInvitationTitle">
+      <button
+        type="button"
+        class="loxp-modal__close"
+        aria-label="Close"
+        data-loxp-invitation-close
+      >
+        <img src="{{ 'icon-close.svg' | asset_url }}" alt="" width="18" height="18">
+      </button>
+      <h2 class="loxp-modal__title" id="LoxpInvitationTitle">{{ section.settings.invitation_title | escape }}</h2>
+      <p class="loxp-modal__body">{{ section.settings.invitation_body | escape }}</p>
+      <a class="loxp-button loxp-button--blue loxp-modal__agree" href="{{ invitation_url }}">
+        {{ section.settings.invitation_agree_label | escape }}
+      </a>
+      <button type="button" class="loxp-modal__decline" data-loxp-invitation-close>
+        {{ section.settings.invitation_decline_label | escape }}
+      </button>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "LOXP Warranty Form",
+  "class": "loxp-warranty-form-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Form"
+    },
+    {
+      "type": "text",
+      "id": "endpoint_url",
+      "label": "Submit endpoint URL",
+      "info": "The Cloudflare Workers endpoint that receives this form's JSON.",
+      "default": ""
+    },
+    {
+      "type": "text",
+      "id": "channel_label",
+      "label": "Purchase channel label",
+      "default": "Purchase channel"
+    },
+    {
+      "type": "text",
+      "id": "last_name_label",
+      "label": "Last name label",
+      "default": "Last name"
+    },
+    {
+      "type": "text",
+      "id": "first_name_label",
+      "label": "First name label",
+      "default": "First name"
+    },
+    {
+      "type": "text",
+      "id": "order_number_label",
+      "label": "Order number label",
+      "default": "Order number"
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit button",
+      "default": "Submit"
+    },
+    {
+      "type": "text",
+      "id": "submit_loading_label",
+      "label": "Submit loading button",
+      "default": "Submitting..."
+    },
+    {
+      "type": "text",
+      "id": "channel_error",
+      "label": "Purchase channel error",
+      "default": "Please choose a purchase channel"
+    },
+    {
+      "type": "text",
+      "id": "last_name_error",
+      "label": "Last name error",
+      "default": "Please enter your last name"
+    },
+    {
+      "type": "text",
+      "id": "first_name_error",
+      "label": "First name error",
+      "default": "Please enter your first name"
+    },
+    {
+      "type": "text",
+      "id": "order_number_error",
+      "label": "Order number error",
+      "default": "Please enter a valid order number."
+    },
+    {
+      "type": "textarea",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thank you. Your submission has been received."
+    },
+    {
+      "type": "textarea",
+      "id": "error_message",
+      "label": "Error message",
+      "default": "Something went wrong. Please try again."
+    },
+    {
+      "type": "header",
+      "content": "Invitation modal"
+    },
+    {
+      "type": "text",
+      "id": "invitation_title",
+      "label": "Title",
+      "default": "Invitation"
+    },
+    {
+      "type": "textarea",
+      "id": "invitation_body",
+      "label": "Body",
+      "default": "You qualify as a valued customer. We invite you to join the LOXP Beta product testing program."
+    },
+    {
+      "type": "text",
+      "id": "invitation_agree_label",
+      "label": "Agree button",
+      "default": "Agree"
+    },
+    {
+      "type": "text",
+      "id": "invitation_decline_label",
+      "label": "Decline button",
+      "default": "Decline"
+    },
+    {
+      "type": "text",
+      "id": "invitation_url",
+      "label": "Agree URL",
+      "default": "/pages/beta"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,21 @@
+{
+  "sections": {
+    "hero": {
+      "type": "loxp-page-hero",
+      "settings": {
+        "heading": "Process a Warranty",
+        "body": "If your product has an issue during its warranty period or you have any questions about order shipments, please contact us via the feedback form below and let us know what we can do to help.",
+        "background_color": "#F0F0F0",
+        "alignment": "left"
+      }
+    },
+    "form": {
+      "type": "loxp-warranty-form",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "form"
+  ]
+}

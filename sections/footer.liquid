@@ -1,0 +1,257 @@
+{%- liquid
+  assign product_menu = linklists[section.settings.product_menu]
+-%}
+
+<div class="loxp-footer">
+  <div class="loxp-footer__inner">
+    <div class="loxp-footer__top">
+      <a class="loxp-footer__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+        <img src="{{ 'loxp-logo.svg' | asset_url }}" alt="LOXP" width="438" height="203">
+      </a>
+      <div class="loxp-footer__discord">
+        <h2 class="loxp-footer__discord-heading">{{ section.settings.discord_heading | escape }}</h2>
+        <p class="loxp-footer__discord-body">{{ section.settings.discord_body | escape }}</p>
+        <div class="loxp-footer__discord-row">
+          {%- if section.settings.discord_url != blank -%}
+            <a
+              class="loxp-button loxp-button--black loxp-button--small"
+              href="{{ section.settings.discord_url }}"
+              target="_blank"
+              rel="noopener"
+            >
+              {{ section.settings.discord_cta_label | escape }}
+              <img class="loxp-button__arrow" src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="8" height="12">
+            </a>
+          {%- endif -%}
+          <img class="loxp-footer__discord-icon" src="{{ 'icon-discord.svg' | asset_url }}" alt="" width="56" height="45">
+        </div>
+      </div>
+    </div>
+
+    <div class="loxp-footer__cols" data-loxp-footer-cols>
+      <details class="loxp-footer__col" open>
+        <summary class="loxp-footer__col-heading">
+          <span>{{ section.settings.product_heading | escape }}</span>
+          <img class="loxp-footer__chevron" src="{{ 'icon-chevron.svg' | asset_url }}" alt="" width="12" height="12">
+        </summary>
+        <div class="loxp-footer__col-body">
+          <ul class="loxp-footer__links">
+            {%- if product_menu != blank and product_menu.links.size > 0 -%}
+              {% for link in product_menu.links %}
+                <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+              {% endfor %}
+            {%- else -%}
+              {% for collection in collections %}
+                {%- if collection.handle == 'all' -%}{%- continue -%}{%- endif -%}
+                {%- if collection.products_count > 0 -%}
+                  <li><a href="{{ collection.url }}">{{ collection.title }}</a></li>
+                {%- endif -%}
+              {% endfor %}
+            {%- endif -%}
+          </ul>
+        </div>
+      </details>
+
+      <details class="loxp-footer__col" open>
+        <summary class="loxp-footer__col-heading">
+          <span>{{ section.settings.contact_heading | escape }}</span>
+          <img class="loxp-footer__chevron" src="{{ 'icon-chevron.svg' | asset_url }}" alt="" width="12" height="12">
+        </summary>
+        <div class="loxp-footer__col-body">
+          <ul class="loxp-footer__contact">
+            {%- if section.settings.email != blank -%}
+              <li>
+                <img src="{{ 'icon-amazon-mail.svg' | asset_url }}" alt="" width="20" height="20">
+                <a href="mailto:{{ section.settings.email | escape }}">{{ section.settings.email | escape }}</a>
+              </li>
+            {%- endif -%}
+            {%- if section.settings.instagram_url != blank -%}
+              <li>
+                <img src="{{ 'icon-instagram.svg' | asset_url }}" alt="" width="20" height="20">
+                <a href="{{ section.settings.instagram_url }}" target="_blank" rel="noopener">
+                  {{ section.settings.instagram_label | escape }}
+                </a>
+              </li>
+            {%- endif -%}
+            {%- if section.settings.facebook_url != blank -%}
+              <li>
+                <img src="{{ 'icon-facebook.svg' | asset_url }}" alt="" width="20" height="20">
+                <a href="{{ section.settings.facebook_url }}" target="_blank" rel="noopener">
+                  {{ section.settings.facebook_label | escape }}
+                </a>
+              </li>
+            {%- endif -%}
+          </ul>
+        </div>
+      </details>
+
+      <details class="loxp-footer__col" open>
+        <summary class="loxp-footer__col-heading">
+          <span>{{ section.settings.amazon_heading | escape }}</span>
+          <img class="loxp-footer__chevron" src="{{ 'icon-chevron.svg' | asset_url }}" alt="" width="12" height="12">
+        </summary>
+        <div class="loxp-footer__col-body">
+          <ul class="loxp-footer__features">
+            <li>
+              <img src="{{ 'icon-amazon-shipping.svg' | asset_url }}" alt="" width="20" height="20">
+              <span>Fast, Free Shipping</span>
+            </li>
+            <li>
+              <img src="{{ 'icon-amazon-refund.svg' | asset_url }}" alt="" width="20" height="20">
+              <span>30-Day Money-Back Guarantee</span>
+            </li>
+            <li>
+              <img src="{{ 'icon-amazon-fix.svg' | asset_url }}" alt="" width="20" height="20">
+              <span>Hassle-Free Warranty</span>
+            </li>
+            <li>
+              <img src="{{ 'icon-amazon-service.svg' | asset_url }}" alt="" width="20" height="20">
+              <span>Lifetime Customer Support</span>
+            </li>
+          </ul>
+        </div>
+      </details>
+    </div>
+
+    <div class="loxp-footer__bottom">
+      <p>{{ section.settings.copyright | escape }}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var cols = document.querySelector('[data-loxp-footer-cols]');
+    if (!cols) return;
+    var items = cols.querySelectorAll('.loxp-footer__col');
+    var mq = window.matchMedia('(min-width: 990px)');
+    function sync() {
+      for (var i = 0; i < items.length; i++) {
+        if (mq.matches) {
+          items[i].setAttribute('open', '');
+        } else if (i > 0) {
+          items[i].removeAttribute('open');
+        }
+      }
+    }
+    sync();
+    if (mq.addEventListener) {
+      mq.addEventListener('change', sync);
+    } else if (mq.addListener) {
+      mq.addListener(sync);
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "LOXP Footer",
+  "class": "loxp-footer-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Discord"
+    },
+    {
+      "type": "text",
+      "id": "discord_heading",
+      "label": "Discord heading",
+      "default": "JOIN LOXP DISCORD"
+    },
+    {
+      "type": "textarea",
+      "id": "discord_body",
+      "label": "Discord text",
+      "default": "Get product support, access exclusive giveaways, and connect with the LOXP community."
+    },
+    {
+      "type": "text",
+      "id": "discord_cta_label",
+      "label": "Discord button label",
+      "default": "JOIN THE COMMUNITY"
+    },
+    {
+      "type": "url",
+      "id": "discord_url",
+      "label": "Discord link",
+      "default": "https://discord.com"
+    },
+    {
+      "type": "header",
+      "content": "Product column"
+    },
+    {
+      "type": "text",
+      "id": "product_heading",
+      "label": "Product column heading",
+      "default": "Product"
+    },
+    {
+      "type": "link_list",
+      "id": "product_menu",
+      "label": "Product column menu",
+      "info": "If this menu is empty, collections will be listed instead."
+    },
+    {
+      "type": "header",
+      "content": "Contact column"
+    },
+    {
+      "type": "text",
+      "id": "contact_heading",
+      "label": "Contact column heading",
+      "default": "Contact Us"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email",
+      "default": "supportxys@163.com"
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram URL",
+      "default": "https://www.instagram.com/loxp_global"
+    },
+    {
+      "type": "text",
+      "id": "instagram_label",
+      "label": "Instagram label",
+      "default": "@loxp_global"
+    },
+    {
+      "type": "url",
+      "id": "facebook_url",
+      "label": "Facebook URL",
+      "default": "https://www.facebook.com/loxp"
+    },
+    {
+      "type": "text",
+      "id": "facebook_label",
+      "label": "Facebook label",
+      "default": "@loxp"
+    },
+    {
+      "type": "header",
+      "content": "Amazon column"
+    },
+    {
+      "type": "text",
+      "id": "amazon_heading",
+      "label": "Amazon column heading",
+      "default": "Buy on the LOXP Amazon Store"
+    },
+    {
+      "type": "header",
+      "content": "Bottom"
+    },
+    {
+      "type": "text",
+      "id": "copyright",
+      "label": "Copyright",
+      "default": "© 2026 LOXP. All rights reserved."
+    }
+  ]
+}
+{% endschema %}

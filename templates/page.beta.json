@@ -1,0 +1,20 @@
+{
+  "sections": {
+    "hero": {
+      "type": "loxp-page-hero",
+      "settings": {
+        "heading": "Join the LOXP Beta Program",
+        "background_color": "#FFFFFF",
+        "alignment": "center"
+      }
+    },
+    "form": {
+      "type": "loxp-beta-form",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "form"
+  ]
+}

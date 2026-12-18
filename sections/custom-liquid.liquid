@@ -1,0 +1,320 @@
+<header class="nav" id="section-{{ section.id }}">
+  <div class="nav__inner">
+
+    <!-- 左：Logo -->
+    <a href="{{ routes.root_url }}" class="nav__logo">
+      {% if section.settings.logo_image != blank %}
+        {{
+          section.settings.logo_image
+          | image_url: width: 300
+          | image_tag:
+              widths: '150, 200, 300',
+              sizes: '(max-width: 749px) 100px, 140px',
+              class: 'nav__logo-img',
+              alt: shop.name
+        }}
+      {% else %}
+        <span class="nav__logo-text">loxp</span>
+      {% endif %}
+    </a>
+
+    <!-- 中：导航菜单（仅 PC 显示） -->
+    <nav class="nav__menu" aria-label="主导航">
+      <ul class="nav__list">
+        {% if section.settings.main_menu != blank %}
+          {% for link in section.settings.main_menu.links %}
+            <li class="nav__item">
+              <a href="{{ link.url }}" class="nav__link">{{ link.title }}</a>
+            </li>
+          {% endfor %}
+        {% else %}
+          <li class="nav__item"><a href="{{ routes.root_url }}" class="nav__link">首页</a></li>
+          <li class="nav__item"><a href="/collections/laptop-stand" class="nav__link">笔记本支架</a></li>
+          <li class="nav__item"><a href="/collections/reading-stand" class="nav__link">阅读支架</a></li>
+          <li class="nav__item"><a href="/collections/motorcycle-stand" class="nav__link">摩托车支架</a></li>
+          <li class="nav__item"><a href="/collections/phone-stand" class="nav__link">手机支架</a></li>
+          <li class="nav__item"><a href="/collections/headphone-stand" class="nav__link">耳机支架</a></li>
+          <li class="nav__item"><a href="/pages/support" class="nav__link">支持</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+
+    <!-- 右：汉堡 + 购物车 -->
+    <div class="nav__right">
+      <button type="button" class="nav__burger" aria-label="菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="{{ routes.cart_url }}" class="nav__cart" aria-label="购物车">
+        <!-- 购物车图标占位，用户自备 SVG -->
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1.5"></circle>
+          <circle cx="18" cy="21" r="1.5"></circle>
+          <path d="M3 3h2l2.4 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L21 7H6"></path>
+        </svg>
+        <span class="nav__cart-count" {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
+      </a>
+    </div>
+
+  </div>
+</header>
+
+{% style %}
+/* =====================================================
+   Nav —— 透明导航栏（严格按设计图）
+   ===================================================== */
+
+/* —— 基础：fixed 不占位，初始透明 —— */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background: transparent;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* —— 滚动后：毛玻璃 —— */
+.nav.is-scrolled {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 40px;
+}
+
+/* —— Logo —— */
+.nav__logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+.nav__logo-img {
+  height: {{ section.settings.logo_height_mobile }}px;
+  width: auto;
+  display: block;
+}
+
+.nav__logo-text {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: {{ section.settings.text_color_light }};
+}
+
+/* 滚动后 logo 文字色自适应 */
+.nav.is-scrolled .nav__logo-text { color: {{ section.settings.text_color_dark }}; }
+
+/* —— 菜单（PC） —— */
+.nav__menu { flex: 1; display: flex; justify-content: center; }
+
+.nav__list {
+  display: flex;
+  align-items: center;
+  gap: {{ section.settings.nav_gap_desktop }}px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav__link {
+  font-size: {{ section.settings.nav_font_size_desktop }}px;
+  font-weight: 500;
+  color: {{ section.settings.text_color_light }};
+  text-decoration: none;
+  padding: 4px 0;
+  transition: color 0.2s;
+}
+
+.nav__link:hover { color: {{ section.settings.text_hover }}; }
+
+.nav.is-scrolled .nav__link { color: {{ section.settings.text_color_dark }}; }
+.nav.is-scrolled .nav__link:hover { color: {{ section.settings.text_hover_scrolled }}; }
+
+/* —— 右侧 —— */
+.nav__right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.nav__cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: {{ section.settings.text_color_light }};
+  text-decoration: none;
+}
+
+.nav.is-scrolled .nav__cart { color: {{ section.settings.text_color_dark }}; }
+
+.nav__cart-count {
+  position: absolute;
+  top: -8px;
+  right: -12px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #ff4d4d;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* —— 汉堡（PC 隐藏） —— */
+.nav__burger {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nav__burger span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background-color: {{ section.settings.text_color_light }};
+  border-radius: 2px;
+}
+
+.nav.is-scrolled .nav__burger span { background-color: {{ section.settings.text_color_dark }}; }
+
+/* =====================================================
+   响应式（默认 = 移动端，媒体查询覆盖 = 桌面端）
+   ===================================================== */
+@media screen and (min-width: 750px) {
+  .nav__logo-img { height: {{ section.settings.logo_height_desktop }}px; }
+}
+
+@media screen and (max-width: 749px) {
+  .nav__inner { padding: 12px 18px; }
+
+  /* 移动端：隐藏菜单，显示汉堡 */
+  .nav__menu { display: none; }
+  .nav__burger { display: flex; }
+
+  /* logo 在移动端居中 */
+  .nav__logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "透明导航栏",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image",
+      "label": "Logo 图片（留空则显示文字）"
+    },
+    {
+      "type": "range",
+      "id": "logo_height_mobile",
+      "label": "Logo 高度（移动）",
+      "min": 24, "max": 80, "step": 2, "unit": "px", "default": 38
+    },
+    {
+      "type": "range",
+      "id": "logo_height_desktop",
+      "label": "Logo 高度（桌面）",
+      "min": 30, "max": 120, "step": 2, "unit": "px", "default": 52
+    },
+
+    {
+      "type": "header",
+      "content": "菜单"
+    },
+    {
+      "type": "link_list",
+      "id": "main_menu",
+      "label": "导航菜单",
+      "info": "在 Online Store → Navigation 中创建"
+    },
+    {
+      "type": "range",
+      "id": "nav_gap_desktop",
+      "label": "菜单项间距",
+      "min": 12, "max": 80, "step": 2, "unit": "px", "default": 36
+    },
+    {
+      "type": "range",
+      "id": "nav_font_size_desktop",
+      "label": "菜单字号",
+      "min": 12, "max": 20, "step": 1, "unit": "px", "default": 15
+    },
+
+    {
+      "type": "header",
+      "content": "颜色"
+    },
+    {
+      "type": "color",
+      "id": "text_color_light",
+      "label": "透明时文字颜色（背景亮）",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "滚动后文字颜色（毛玻璃背景）",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "text_hover",
+      "label": "悬停颜色（透明态）",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "text_hover_scrolled",
+      "label": "悬停颜色（滚动后）",
+      "default": "#333333"
+    }
+  ],
+  "presets": [
+    { "name": "透明导航栏" }
+  ]
+}
+{% endschema %}
+
+<script>
+(function() {
+  var section = document.querySelector('#section-{{ section.id }}');
+  if (!section) return;
+  var nav = section.querySelector('.nav');
+  var scrolled = false;
+
+  window.addEventListener('scroll', function() {
+    var shouldScroll = window.scrollY > 10;
+    if (shouldScroll === scrolled) return;
+    scrolled = shouldScroll;
+    nav.classList.toggle('is-scrolled', shouldScroll);
+  }, { passive: true });
+})();
+</script>

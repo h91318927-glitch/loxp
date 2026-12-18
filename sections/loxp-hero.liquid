@@ -1,0 +1,160 @@
+{%- liquid
+  assign slide_count = section.blocks.size
+  assign autoplay = section.settings.autoplay
+  assign autoplay_ms = section.settings.autoplay_seconds | times: 1000
+-%}
+<section
+  class="loxp-hero"
+  data-loxp-hero
+  data-autoplay="{{ autoplay }}"
+  data-autoplay-ms="{{ autoplay_ms }}"
+  aria-roledescription="carousel"
+  aria-label="Hero"
+>
+  <div class="loxp-hero__slides">
+    {% for block in section.blocks %}
+      {%- liquid
+        assign desktop_image = block.settings.desktop_image
+        assign mobile_image = block.settings.mobile_image
+        assign fallback_image = desktop_image | default: mobile_image
+        if forloop.first
+          assign loading_attr = 'eager'
+          assign priority_attr = 'high'
+        else
+          assign loading_attr = 'lazy'
+          assign priority_attr = ''
+        endif
+      -%}
+      {%- capture slide_media -%}
+        <picture class="loxp-hero__picture">
+          {%- if mobile_image != blank -%}
+            {%- capture mobile_srcset -%}{% render 'loxp-srcset', image: mobile_image, widths: '480, 750, 1080, 1440' %}{%- endcapture -%}
+            <source media="(max-aspect-ratio: 1/1)" srcset="{{ mobile_srcset | strip }}" sizes="100vw">
+          {%- endif -%}
+          {% render 'loxp-image',
+            image: fallback_image,
+            alt: block.settings.alt,
+            class_name: 'loxp-hero__img',
+            sizes: '100vw',
+            widths: '750, 1080, 1500, 1920, 2560, 3840',
+            base_width: 1920,
+            loading: loading_attr,
+            fetchpriority: priority_attr
+          %}
+        </picture>
+      {%- endcapture -%}
+      <div
+        class="loxp-hero__slide{% if forloop.first %} is-active{% endif %}"
+        data-loxp-slide
+        {{ block.shopify_attributes }}
+      >
+        {%- if block.settings.link != blank -%}
+          <a class="loxp-hero__link" href="{{ block.settings.link }}">{{ slide_media }}</a>
+        {%- else -%}
+          {{ slide_media }}
+        {%- endif -%}
+      </div>
+    {% endfor %}
+  </div>
+
+  {%- if section.blocks.size == 0 and request.design_mode -%}
+    <div class="loxp-hero__empty">Add hero slides in the theme editor.</div>
+  {%- endif -%}
+
+  {%- if slide_count > 1 -%}
+    {%- if section.settings.show_dots -%}
+      <div class="loxp-hero__dots" role="tablist" aria-label="Hero slides">
+        {% for block in section.blocks %}
+          <button
+            type="button"
+            class="loxp-hero__dot{% if forloop.first %} is-active{% endif %}"
+            aria-label="Show slide {{ forloop.index }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            data-loxp-hero-dot="{{ forloop.index0 }}"
+          ></button>
+        {% endfor %}
+      </div>
+    {%- endif -%}
+    {%- if section.settings.show_arrows -%}
+      <button type="button" class="loxp-hero__arrow loxp-hero__arrow--prev" aria-label="Previous slide" data-loxp-hero-prev>
+        <img src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="16" height="26">
+      </button>
+      <button type="button" class="loxp-hero__arrow loxp-hero__arrow--next" aria-label="Next slide" data-loxp-hero-next>
+        <img src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="16" height="26">
+      </button>
+    {%- endif -%}
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "LOXP Hero Carousel",
+  "class": "loxp-hero-section",
+  "max_blocks": 10,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_seconds",
+      "label": "Seconds per slide",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "default": 5,
+      "unit": "s"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows on desktop",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "desktop_image",
+          "label": "Desktop image",
+          "info": "Suggested 3840 × 2160 px (16:9)."
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image",
+          "info": "Suggested 1080 × 1920 px (9:16). Used on portrait screens."
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Alt text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Slide link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "LOXP Hero Carousel"
+    }
+  ]
+}
+{% endschema %}

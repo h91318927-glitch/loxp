@@ -1,0 +1,35 @@
+{%- doc -%}
+  Renders a responsive image with a srcset.
+
+  @param {object} image - A Shopify image object
+  @param {string} [alt] - Alt text (falls back to the image's alt)
+  @param {string} [class_name] - CSS class for the img element
+  @param {string} [sizes] - sizes attribute
+  @param {string} [loading] - lazy or eager
+  @param {string} [fetchpriority] - high / low
+  @param {string} [widths] - Comma separated widths
+  @param {number} [base_width] - Width used for the src attribute
+{%- enddoc -%}
+{%- liquid
+  assign img = image
+  assign alt_text = alt | default: img.alt | default: ''
+  assign loading_attr = loading | default: 'lazy'
+  assign sizes_attr = sizes | default: '100vw'
+  assign base = base_width | default: 1920
+  assign classes = class_name | default: ''
+  assign fp = fetchpriority | default: ''
+-%}
+{%- if img != blank -%}
+  {%- capture srcset -%}{% render 'loxp-srcset', image: img, widths: widths %}{%- endcapture -%}
+  <img
+    src="{{ img | image_url: width: base }}"
+    srcset="{{ srcset | strip }}"
+    sizes="{{ sizes_attr }}"
+    width="{{ img.width }}"
+    height="{{ img.height }}"
+    alt="{{ alt_text | escape }}"
+    loading="{{ loading_attr }}"
+    {% if fp != blank %}fetchpriority="{{ fp }}"{% endif %}
+    {% if classes != blank %}class="{{ classes }}"{% endif %}
+  >
+{%- endif -%}

@@ -1,0 +1,194 @@
+{%- if product != blank -%}
+  {%- liquid
+    assign model = product.metafields.custom.model.value
+    assign manual_url = product.metafields.custom.manual_url.value
+    assign detail_images = product.metafields.custom.detail_images.value
+    assign current_model_key = model | strip | downcase
+    assign current_color = product.metafields.custom.color.value | default: product.title
+    assign gallery_count = product.images.size
+  -%}
+  {%- capture initial_shop_url -%}{%- render 'loxp-product-shop-url', product: product -%}{%- endcapture -%}
+  {%- assign initial_shop_url = initial_shop_url | strip -%}
+
+  {%- assign sibling_swatches = '' -%}
+  {%- if current_model_key != blank -%}
+    {%- assign seen_handles = ',' | append: product.handle | append: ',' -%}
+    {%- capture sibling_swatches -%}
+      {%- for product_collection in product.collections -%}
+        {%- for sibling in product_collection.products -%}
+          {%- liquid
+            assign sibling_model_key = sibling.metafields.custom.model.value | strip | downcase
+          -%}
+          {%- if sibling_model_key == current_model_key -%}
+            {%- assign marker = ',' | append: sibling.handle | append: ',' -%}
+            {%- unless seen_handles contains marker -%}
+              {%- assign seen_handles = seen_handles | append: marker -%}
+              {%- assign sibling_color = sibling.metafields.custom.color.value | default: sibling.title -%}
+              <a class="loxp-swatch" href="{{ sibling.url }}" aria-label="{{ sibling_color | escape }}">
+                {%- if sibling.featured_image != blank -%}
+                  <img src="{{ sibling.featured_image | image_url: width: 96 }}" alt="" width="32" height="32" loading="lazy">
+                {%- else -%}
+                  <span>{{ sibling_color | slice: 0 }}</span>
+                {%- endif -%}
+              </a>
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- assign sibling_swatches = sibling_swatches | strip -%}
+  {%- endif -%}
+  {%- assign has_color_group = false -%}
+  {%- if sibling_swatches != blank -%}{%- assign has_color_group = true -%}{%- endif -%}
+
+  <div class="loxp-product loxp-container" data-loxp-product>
+    <div class="loxp-product__header">
+      {%- if model != blank -%}
+        <h1 class="loxp-product__model">{{ model | escape }}</h1>
+        <p class="loxp-product__name">{{ product.title | escape }}</p>
+      {%- else -%}
+        <h1 class="loxp-product__model">{{ product.title | escape }}</h1>
+      {%- endif -%}
+    </div>
+
+    {%- if has_color_group -%}
+      <p class="loxp-product__guide loxp-product__guide--mobile">{{ settings.loxp_color_guide | escape }}</p>
+    {%- endif -%}
+
+    <div class="loxp-product__main">
+      <div class="loxp-product__gallery" data-loxp-gallery data-initial-index="0">
+        {%- if gallery_count > 0 -%}
+          <div class="loxp-gallery">
+            {%- if gallery_count > 1 -%}
+              <button type="button" class="loxp-gallery__arrow loxp-gallery__arrow--prev" aria-label="Previous image" data-loxp-gallery-prev>
+                <img src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="12" height="20">
+              </button>
+            {%- endif -%}
+            <div class="loxp-gallery__track" data-loxp-gallery-track>
+              {% for image in product.images %}
+                <div class="loxp-gallery__slide" data-loxp-gallery-slide data-image-id="{{ image.id }}">
+                  {% render 'loxp-image',
+                    image: image,
+                    alt: product.title,
+                    class_name: 'loxp-gallery__image',
+                    sizes: '(min-width: 990px) 45vw, 100vw',
+                    widths: '480, 750, 1080, 1500, 1920',
+                    base_width: 1500
+                  %}
+                </div>
+              {% endfor %}
+            </div>
+            {%- if gallery_count > 1 -%}
+              <button type="button" class="loxp-gallery__arrow loxp-gallery__arrow--next" aria-label="Next image" data-loxp-gallery-next>
+                <img src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="12" height="20">
+              </button>
+              <div class="loxp-gallery__dots" role="tablist" aria-label="Product images">
+                {% for image in product.images %}
+                  <button
+                    type="button"
+                    class="loxp-gallery__dot{% if forloop.first %} is-active{% endif %}"
+                    aria-label="Show image {{ forloop.index }}"
+                    data-loxp-gallery-dot="{{ forloop.index0 }}"
+                  ></button>
+                {% endfor %}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="loxp-product__info">
+        {%- if has_color_group -%}
+          <p class="loxp-product__guide loxp-product__guide--desktop">{{ settings.loxp_color_guide | escape }}</p>
+          <p class="loxp-product__variant-label">{{ settings.loxp_color_label | escape }} - {{ current_color | escape }}</p>
+          <div class="loxp-product__option">
+            <div class="loxp-product__option-values">
+              <a class="loxp-swatch is-selected" href="{{ product.url }}" aria-current="page" aria-label="{{ current_color | escape }}">
+                {%- if product.featured_image != blank -%}
+                  <img src="{{ product.featured_image | image_url: width: 96 }}" alt="" width="32" height="32">
+                {%- else -%}
+                  <span>{{ current_color | slice: 0 }}</span>
+                {%- endif -%}
+              </a>
+              {{ sibling_swatches }}
+            </div>
+          </div>
+        {%- endif -%}
+
+        <a
+          class="loxp-button loxp-button--black loxp-product__shop-now{% if initial_shop_url == blank %} is-disabled{% endif %}"
+          data-loxp-shop-now
+          target="_blank"
+          rel="noopener"
+          {% if initial_shop_url != blank %}href="{{ initial_shop_url }}"{% else %}aria-disabled="true" tabindex="-1"{% endif %}
+        >
+          {{ settings.loxp_shop_now_label | escape }}
+          <img class="loxp-button__arrow" src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="8" height="12">
+        </a>
+      </div>
+    </div>
+
+    {%- if product.description != blank or manual_url != blank -%}
+      <details class="loxp-product__accordion" open>
+        <summary class="loxp-product__accordion-summary">
+          <span>{{ settings.loxp_product_info_label | escape }}</span>
+          <img class="loxp-product__accordion-chevron" src="{{ 'icon-chevron.svg' | asset_url }}" alt="" width="14" height="14">
+        </summary>
+        <div class="loxp-product__accordion-body">
+          {%- if product.description != blank -%}
+            <div class="loxp-product__row">
+              <h2 class="loxp-product__row-label">{{ settings.loxp_overview_label | escape }}</h2>
+              <div class="loxp-product__row-content rte">
+                {{ product.description }}
+              </div>
+            </div>
+          {%- endif -%}
+          {%- if manual_url != blank -%}
+            <div class="loxp-product__row">
+              <h2 class="loxp-product__row-label">{{ settings.loxp_manual_label | escape }}</h2>
+              <div class="loxp-product__row-content">
+                <a class="loxp-product__manual" href="{{ manual_url }}" target="_blank" rel="noopener">
+                  {{ model | default: product.title }} Manual
+                </a>
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+      </details>
+    {%- endif -%}
+
+    {%- if detail_images != blank -%}
+      <div class="loxp-product__detail-images">
+        {% for detail_image in detail_images %}
+          {%- liquid
+            assign detail_img = detail_image
+            if detail_image.preview_image != blank
+              assign detail_img = detail_image.preview_image
+            endif
+          -%}
+          {% render 'loxp-image',
+            image: detail_img,
+            alt: product.title,
+            class_name: 'loxp-product__detail-image',
+            sizes: '100vw',
+            widths: '480, 750, 1080, 1500, 1920, 2560',
+            base_width: 1920
+          %}
+        {% endfor %}
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "LOXP Product",
+  "class": "loxp-product-section",
+  "settings": [],
+  "presets": [
+    {
+      "name": "LOXP Product"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,25 @@
+{
+  "sections": {
+    "collection": {
+      "type": "loxp-collection",
+      "blocks": {
+        "model-1": {
+          "type": "model",
+          "settings": {}
+        },
+        "model-2": {
+          "type": "model",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "model-1",
+        "model-2"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "collection"
+  ]
+}

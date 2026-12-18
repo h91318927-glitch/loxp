@@ -1,0 +1,210 @@
+{%- liquid
+  assign menu = linklists[section.settings.menu]
+  if menu == blank
+    assign menu = linklists.main-menu
+  endif
+  assign amazon_store_url = settings.loxp_amazon_store_url
+  assign threshold = section.settings.sticky_threshold | default: 80
+-%}
+
+<header class="loxp-header" id="loxp-header" data-loxp-header data-threshold="{{ threshold }}">
+  <div class="loxp-header__inner">
+    <button
+      type="button"
+      class="loxp-header__menu-btn"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="LoxpMobileMenu"
+      data-loxp-menu-open
+    >
+      <img src="{{ 'icon-menu.svg' | asset_url }}" alt="" width="24" height="24">
+    </button>
+
+    <a href="{{ routes.root_url }}" class="loxp-header__logo" aria-label="{{ shop.name | escape }}">
+      <img src="{{ 'loxp-logo.svg' | asset_url }}" alt="LOXP" width="438" height="203">
+    </a>
+
+    <nav class="loxp-header__nav" aria-label="Primary">
+      <ul class="loxp-nav">
+        {% for link in menu.links %}
+          {%- assign collection = nil -%}
+          {%- if link.type == 'collection_link' -%}
+            {%- assign collection = link.object -%}
+          {%- endif -%}
+          {%- if collection == nil and link.url contains '/collections/' -%}
+            {%- assign collection_handle = link.url | split: '/collections/' | last | split: '?' | first | split: '/' | first -%}
+            {%- assign collection = collections[collection_handle] -%}
+          {%- endif -%}
+          {%- assign has_dropdown = false -%}
+          {%- if collection != blank and collection.products_count > 0 -%}
+            {%- assign has_dropdown = true -%}
+          {%- endif -%}
+          <li class="loxp-nav__item{% if has_dropdown %} has-dropdown{% endif %}">
+            <a class="loxp-nav__link{% if link.active %} is-active{% endif %}" href="{{ link.url }}">
+              {{ link.title }}
+            </a>
+            {%- if has_dropdown -%}
+              <div class="loxp-nav__dropdown" role="group" aria-label="{{ link.title | escape }}">
+                <div class="loxp-nav__dropdown-inner">
+                  {%- assign seen_models = ',' -%}
+                  {% for product in collection.products %}
+                    {%- assign model_key = product.metafields.custom.model.value | strip | downcase -%}
+                    {%- if model_key == blank -%}{%- assign model_key = product.handle -%}{%- endif -%}
+                    {%- assign marker = ',' | append: model_key | append: ',' -%}
+                    {%- if seen_models contains marker -%}{%- continue -%}{%- endif -%}
+                    {%- assign seen_models = seen_models | append: marker -%}
+                    <a class="loxp-nav__product" href="{{ product.url }}">
+                      {%- if product.featured_image != blank -%}
+                        {% render 'loxp-image',
+                          image: product.featured_image,
+                          class_name: 'loxp-nav__product-img',
+                          sizes: '180px',
+                          widths: '180, 360, 540',
+                          base_width: 360
+                        %}
+                      {%- endif -%}
+                      <span class="loxp-nav__product-name">
+                        {{ product.metafields.custom.model.value | default: product.title }}
+                      </span>
+                    </a>
+                  {% endfor %}
+                </div>
+              </div>
+            {%- endif -%}
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+    <div class="loxp-header__actions">
+      {% render 'loxp-country-switcher', suffix: 'header' %}
+      {%- if amazon_store_url != blank -%}
+        <a
+          class="loxp-header__bag"
+          href="{{ amazon_store_url }}"
+          target="_blank"
+          rel="noopener"
+          aria-label="Buy on Amazon"
+        >
+          <img src="{{ 'icon-bag.svg' | asset_url }}" alt="" width="24" height="24">
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="loxp-drawer" id="LoxpMobileMenu" data-loxp-drawer hidden>
+    <div class="loxp-drawer__inner">
+      <div class="loxp-drawer__top">
+        <button type="button" class="loxp-drawer__close" aria-label="Close menu" data-loxp-menu-close>
+          <img src="{{ 'icon-close.svg' | asset_url }}" alt="" width="22" height="22">
+        </button>
+        <a href="{{ routes.root_url }}" class="loxp-drawer__logo" aria-label="{{ shop.name | escape }}">
+          <img src="{{ 'loxp-logo.svg' | asset_url }}" alt="LOXP" width="438" height="203">
+        </a>
+        <div class="loxp-drawer__actions">
+          {% render 'loxp-country-switcher', suffix: 'drawer' %}
+          {%- if amazon_store_url != blank -%}
+            <a class="loxp-header__bag" href="{{ amazon_store_url }}" target="_blank" rel="noopener" aria-label="Buy on Amazon">
+              <img src="{{ 'icon-bag.svg' | asset_url }}" alt="" width="24" height="24">
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="loxp-drawer__panels">
+        <div class="loxp-drawer__panel is-active" data-loxp-drawer-panel="root">
+          <ul class="loxp-drawer__list">
+            {% for link in menu.links %}
+              {%- assign collection = nil -%}
+              {%- if link.type == 'collection_link' -%}
+                {%- assign collection = link.object -%}
+              {%- endif -%}
+              {%- if collection == nil and link.url contains '/collections/' -%}
+                {%- assign collection_handle = link.url | split: '/collections/' | last | split: '?' | first | split: '/' | first -%}
+                {%- assign collection = collections[collection_handle] -%}
+              {%- endif -%}
+              {%- if collection != blank and collection.products_count > 0 -%}
+                <li>
+                  <button
+                    type="button"
+                    class="loxp-drawer__item loxp-drawer__item--parent"
+                    data-loxp-submenu-open="{{ forloop.index }}"
+                  >
+                    <span>{{ link.title }}</span>
+                    <img src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="10" height="16">
+                  </button>
+                </li>
+              {%- else -%}
+                <li>
+                  <a class="loxp-drawer__item" href="{{ link.url }}">{{ link.title }}</a>
+                </li>
+              {%- endif -%}
+            {% endfor %}
+          </ul>
+        </div>
+
+        {% for link in menu.links %}
+          {%- assign collection = nil -%}
+          {%- if link.type == 'collection_link' -%}
+            {%- assign collection = link.object -%}
+          {%- endif -%}
+          {%- if collection == nil and link.url contains '/collections/' -%}
+            {%- assign collection_handle = link.url | split: '/collections/' | last | split: '?' | first | split: '/' | first -%}
+            {%- assign collection = collections[collection_handle] -%}
+          {%- endif -%}
+          {%- if collection != blank and collection.products_count > 0 -%}
+            <div class="loxp-drawer__panel" data-loxp-drawer-panel="{{ forloop.index }}">
+              <button type="button" class="loxp-drawer__back" data-loxp-submenu-close>
+                <img src="{{ 'icon-arrow.svg' | asset_url }}" alt="" width="10" height="16">
+                <span>{{ link.title }}</span>
+              </button>
+              <ul class="loxp-drawer__list loxp-drawer__list--sub">
+                {%- assign seen_models = ',' -%}
+                {% for product in collection.products %}
+                  {%- assign model_key = product.metafields.custom.model.value | strip | downcase -%}
+                  {%- if model_key == blank -%}{%- assign model_key = product.handle -%}{%- endif -%}
+                  {%- assign marker = ',' | append: model_key | append: ',' -%}
+                  {%- if seen_models contains marker -%}{%- continue -%}{%- endif -%}
+                  {%- assign seen_models = seen_models | append: marker -%}
+                  <li>
+                    <a class="loxp-drawer__item" href="{{ product.url }}">
+                      {{ product.metafields.custom.model.value | default: product.title }}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {%- endif -%}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "LOXP Header",
+  "class": "loxp-header-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "range",
+      "id": "sticky_threshold",
+      "label": "Scroll distance before the header becomes a floating pill",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "default": 80,
+      "unit": "px"
+    }
+  ]
+}
+{% endschema %}
